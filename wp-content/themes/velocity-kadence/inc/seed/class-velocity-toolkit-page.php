@@ -48,7 +48,7 @@ class Velocity_Toolkit_Page {
 		return array(
 			'residential' => array( 'Residential Forms Library', 'form' ),
 			'commercial'  => array( 'Commercial Forms Library', 'form' ),
-			'matrices'    => array( 'Matrices', 'document' ),
+			'matrices'    => array( 'Matrices', 'matrix' ),
 			'programs'    => array( 'Program Flyers', 'document' ),
 			'foreign'     => array( 'Foreign Investor Flyers', 'document' ),
 			'about'       => array( 'About Velocity', 'document' ),
@@ -59,14 +59,17 @@ class Velocity_Toolkit_Page {
 	/**
 	 * The lists of this page: a Kadence query (Kadence, Queries) per
 	 * section, in the order set by dragging the documents in the admin
-	 * list. They share two cards (Kadence, Query Cards): one for a form of
-	 * the forms libraries, one for every other document.
+	 * list. They share three cards (Kadence, Query Cards): one for a form of
+	 * the forms libraries, one for a matrix and one for every other document.
+	 * The matrix card is the document card with an h3 for the name, because
+	 * Matrices has no groups: its documents come right under the h2.
 	 *
 	 * @return array[] By section key, as Velocity_Seed::query_meta() takes them.
 	 */
 	public static function queries() {
 		$cards = array(
 			'form'     => array( array( __CLASS__, 'form_card' ), 'Toolkit: form card' ),
+			'matrix'   => array( array( __CLASS__, 'matrix_card' ), 'Toolkit: matrix card' ),
 			'document' => array( array( __CLASS__, 'document_card' ), 'Toolkit: document card' ),
 		);
 
@@ -277,10 +280,12 @@ class Velocity_Toolkit_Page {
 	 * label. One without shows a single button and no label: vm-toolkit-wl
 	 * and vm-toolkit-branded hide themselves then. See resource-modal.php.
 	 *
-	 * @param int $card_id Query card post ID.
+	 * @param int    $card_id Query card post ID.
+	 * @param string $tag     Tag of the document's name: h4 under the name of
+	 *                        a group, h3 right under the title of a section.
 	 * @return string
 	 */
-	public static function document_card( $card_id ) {
+	public static function document_card( $card_id, $tag = 'h4' ) {
 		$rule = array( Velocity_Seed::color( 'palette5' ), '', 1 );
 		$none = array( '', '', '' );
 
@@ -314,7 +319,7 @@ class Velocity_Toolkit_Page {
 				'doc-title',
 				'',
 				array(
-					'tag'     => 'h4',
+					'tag'     => $tag,
 					'family'  => 'body',
 					'size'    => array( 16, '', '' ),
 					'weight'  => '400',
@@ -423,6 +428,16 @@ class Velocity_Toolkit_Page {
 				'metadata'          => array( 'name' => 'Document' ),
 			)
 		);
+	}
+
+	/**
+	 * The card of a matrix: the document card, with an h3 for the name.
+	 *
+	 * @param int $card_id Query card post ID.
+	 * @return string
+	 */
+	public static function matrix_card( $card_id ) {
+		return self::document_card( $card_id, 'h3' );
 	}
 
 	/**

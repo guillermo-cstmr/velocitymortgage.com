@@ -143,7 +143,11 @@ class Velocity_Resource_Modal {
 	stroke: #010739;
 }
 
-.velocity-resource-modal .form-container h2 {
+.velocity-resource-modal .form-container .form-title {
+	font-family: var(--global-heading-font-family);
+	font-weight: 400;
+	letter-spacing: -0.03em;
+	text-wrap: wrap;
 	color: #010739;
 	font-size: 56px;
 	line-height: 1.1;
@@ -167,7 +171,7 @@ class Velocity_Resource_Modal {
 		padding: 32px 32px 28px;
 	}
 
-	.velocity-resource-modal .form-container h2 {
+	.velocity-resource-modal .form-container .form-title {
 		font-size: 36px;
 		margin-bottom: 12px;
 	}
@@ -195,8 +199,10 @@ class Velocity_Resource_Modal {
 		width: 28px;
 	}
 
-	.velocity-resource-modal .form-container h2 {
+	.velocity-resource-modal .form-container .form-title {
 		font-size: 26px;
+		font-weight: 500;
+		letter-spacing: 0;
 		margin-bottom: 8px;
 		padding-right: 36px;
 	}
@@ -553,7 +559,7 @@ body .vm-toolkit-fields .gform_wrapper.gravity-theme .gfield_required {
 					</svg>
 				</button>
 				<div class="form-container">
-					<h2><?php esc_html_e( 'Unlock the Toolkit', 'velocitymu' ); ?></h2>
+					<p class="form-title"><?php esc_html_e( 'Unlock the Toolkit', 'velocitymu' ); ?></p>
 					<p><?php esc_html_e( 'Fill this out once. Every file on this page becomes a one-click download, now and on your next visit.', 'velocitymu' ); ?></p>
 					<div class="vm-toolkit-fields">
 					<?php gravity_form( self::FORM_ID, false, false, false, array(), true, 1 ); ?>
