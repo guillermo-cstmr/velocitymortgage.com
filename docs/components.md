@@ -825,6 +825,7 @@ The home, header and footer pass axe-core (WCAG 2.2 A and AA) with one known exc
 
 - **Headings are structure, not style.** One H1 per page, then H2 for sections and H3 inside them, without skipping levels. A highlighted sentence that only needs to look big is a Text (Adv) block with the HTML tag set to `p` and the size set in its settings.
 - **Menus are named after their title.** Screen readers list every menu as "navigation", so `inc/accessibility.php` gives each Kadence Navigation the title of its menu as its accessible name ("Header", "Footer: Legal"). Rename the menu to change it.
+- **Hidden names are not headings.** WordPress and Kadence print "Posts pagination" before the page numbers for screen readers. `inc/accessibility.php` prints it as a span, not an h2: the nav already has that name in its `aria-label`, and SEO tools read the h2 as part of the outline of the page. For the same reason the title of the toolkit popup, which is in every page, is a paragraph (`form-title` in `resource-modal.php`) and the popup takes its name from `aria-label`.
 - **The footer is one `<footer>` element.** In the Global Footer element, both rows sit inside a Group whose HTML element (Advanced) is `footer`. Keep new footer rows inside that Group.
 - **Images:** describe images that carry information in their Alt text. Leave Alt empty only for decoration, such as the card icons.
 - **Moving backgrounds keep their pause button.** See "Hero video".

@@ -54,3 +54,19 @@ function vm_label_navigation( $html, $block ) {
 	);
 }
 add_filter( 'render_block_kadence/navigation', 'vm_label_navigation', 10, 2 );
+
+/**
+ * The hidden name of a pagination is not a heading.
+ *
+ * WordPress and Kadence print "Posts pagination" as an h2 for screen readers
+ * before the page numbers. The nav already carries that name in its
+ * aria-label, and the h2 shows up in the outline of the page that SEO tools
+ * read. A span keeps the text and drops the heading.
+ *
+ * @param string $template Markup of the navigation.
+ * @return string
+ */
+function vm_pagination_without_heading( $template ) {
+	return preg_replace( '#<h2 class="screen-reader-text">(.*?)</h2>#s', '<span class="screen-reader-text">$1</span>', $template );
+}
+add_filter( 'navigation_markup_template', 'vm_pagination_without_heading' );

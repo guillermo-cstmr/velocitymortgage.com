@@ -194,12 +194,13 @@ Documents have no page of their own and stay out of search and the sitemap.
 
 ### The page
 
-`/broker-tools/` is built by `wp velocity seed-toolkit-page`, and edited in the block editor after that. It has no file typed into it. Each list is a Kadence query (Kadence > Queries, "Toolkit: ...") that reads one section, in the order of the admin list. The seven queries share two cards (Kadence > Query Cards):
+`/broker-tools/` is built by `wp velocity seed-toolkit-page`, and edited in the block editor after that. It has no file typed into it. Each list is a Kadence query (Kadence > Queries, "Toolkit: ...") that reads one section, in the order of the admin list. The seven queries share three cards (Kadence > Query Cards):
 
 | Card | Used by | Shows |
 |---|---|---|
 | "Toolkit: form card" | The two forms libraries | Name, file type and a "Download" button, on one line |
-| "Toolkit: document card" | Matrices and the four groups of flyers | "New" tag, name and description on the left; the download buttons on the right |
+| "Toolkit: matrix card" | Matrices | The same as the document card, with the name as an h3: Matrices has no groups, so its documents come right under the h2 of the section |
+| "Toolkit: document card" | The four groups of flyers | "New" tag, name (an h4, under the h3 of its group) and description on the left; the download buttons on the right |
 
 In the cards:
 
