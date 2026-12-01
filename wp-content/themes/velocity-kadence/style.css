@@ -1791,13 +1791,18 @@ body .vm-filters--bar .kb-query-label {
 	justify-content: center;
 	gap: 8px;
 	width: auto;
-	padding: 0 24px;
+	/* Room on the right for the arrow, 8px after the text. */
+	padding: 0 44px 0 24px;
 	border-color: var(--global-palette1);
 	border-radius: 9999px;
 	background: var(--global-palette1);
 	color: var(--global-palette9);
 	font-size: 16px;
 	font-weight: 600;
+}
+
+.vm-filters--bar .vm-select:not(.vm-select--sort) .vm-select__button::after {
+	right: 24px;
 }
 
 .vm-filters--bar .vm-select:not(.vm-select--sort) .vm-select__button:hover,
