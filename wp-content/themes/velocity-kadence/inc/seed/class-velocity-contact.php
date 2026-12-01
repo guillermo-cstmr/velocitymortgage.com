@@ -227,7 +227,7 @@ class Velocity_Contact {
 			Velocity_Home::t(
 				$post_id,
 				'touch-title',
-				'Get in Touch With Velocity',
+				'How to Contact Velocity',
 				array(
 					'tag'    => 'h1',
 					'margin' => array( '0', '', '24', '' ),
@@ -306,7 +306,7 @@ class Velocity_Contact {
 			Velocity_Home::subtitle(
 				$post_id,
 				'offices',
-				'Velocity is headquartered in Westlake Village, California, with offices in seven cities. Here is where to find us.',
+				'With headquarters in Westlake Village, CA, we also have offices in other locations across the country. Find the office nearest to you to get in touch.',
 				array(
 					'align'  => 'center',
 					'width'  => 741,
