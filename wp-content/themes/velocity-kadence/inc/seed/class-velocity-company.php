@@ -341,7 +341,8 @@ class Velocity_Company {
 				Velocity_Seed::column(
 					$post_id,
 					$key . '-icon',
-					self::image( $post_id, $key, $card[0], 48 ),
+					// A fifth smaller on phones.
+					self::image( $post_id, $key, $card[0], 48, '', array( 'imgMaxWidthMobile' => 38 ) ),
 					array( 'metadata' => array( 'name' => 'Icon' ) )
 				),
 				$attrs
