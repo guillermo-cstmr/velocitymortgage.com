@@ -299,7 +299,7 @@ Waiting on someone else:
 
 - The address of "Become a Partner" in Velocity's portal.
 - The files of the two forms libraries of Broker Tools.
-- Case studies: none is published, so "A Deal That Fits" shows on no program page. The three boxes of that section are not defined in the design.
+- Case studies: only test ones are published, and none has the tick "Show this case study on the page of its program", so "A Deal That Fits" shows on no program page. The three boxes of that section are not defined in the design.
 - Copy: the open points listed under "What is still open" of each page in [components.md](components.md).
 
 ## Theme commands
@@ -344,7 +344,7 @@ Whatever the plan, production needs these once the code is there:
 - The Broker Tools page: run `wp velocity seed-toolkit-page --execute`, after `rename-pages` and `seed-toolkit`. Its queries are posts of their own, so copying the blocks alone is not enough.
 - The Featured Deals page: run `wp velocity seed-deal-states --execute`, then `wp velocity seed-deals-page --execute`. The first files each deal under its state. The second creates the page at the address the list of deals had, and its two Kadence queries, and indexes the deals for the filters. Open the page afterwards and check that the filters list their choices.
 - The legal pages and the 404: run `wp velocity seed-legal-pages --force --execute` and `wp velocity seed-404 --execute`. `--force` is needed because both pages already have the old site's content, which it replaces (WordPress keeps it as a revision). The old Privacy page had a text about cookies that the new one does not: the cookie banner has to be in place.
-- The four program pages: run `wp velocity seed-program-pages --execute`, after `rename-pages` and `seed-programs`. It creates the pages and their Kadence queries, which are posts of their own, so copying the blocks alone is not enough. Then `wp velocity seed-chrome --menus --force --execute`, so the menus point to them. The "Explore ..." buttons of a home page and a Programs Overview page built before these pages existed still point to "#": set their links in the editor.
+- The four program pages: run `wp velocity seed-program-pages --execute`, after `rename-pages` and `seed-programs`. It creates the pages and their Kadence queries, which are posts of their own, so copying the blocks alone is not enough. Queries built before 2026-12-02 lack the role `cases-program` (post meta `_vm_query_role`), without which they list the latest case study of the program instead of the chosen one: staging got it with a one-time script. Then `wp velocity seed-chrome --menus --force --execute`, so the menus point to them. The "Explore ..." buttons of a home page and a Programs Overview page built before these pages existed still point to "#": set their links in the editor.
 - The About Us page: run `wp velocity seed-company --execute`, which also creates the page and its two Kadence queries. Copying the page's blocks alone is not enough: the queries are posts of their own, and their IDs differ between environments. Then `wp velocity seed-chrome --menus --force --execute`, so "About Us" and "Our Team" in the menus point to it.
 - The Contact page: copy its blocks from staging, or run `wp velocity seed-contact --execute` after `seed-forms`, which it needs for the form.
 - The loan amounts of existing deals saved as numbers, so Featured Deals sorts by amount. Saving each deal once does it, or a script can.
