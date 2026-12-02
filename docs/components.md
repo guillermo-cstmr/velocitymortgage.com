@@ -447,7 +447,11 @@ A term that reads the same for both kinds of property is typed twice, once in ea
 
 ### The case study
 
-"A Deal That Fits" is a Kadence query per program, "Program case study: ..." (Kadence > Queries). It lists the latest case study filed under that program in Properties, Programs. The four queries share one card, "Program case study card" (Kadence > Query Cards), so a change to the card shows on the four pages.
+"A Deal That Fits" is a Kadence query per program, "Program case study: ..." (Kadence > Queries). It lists one case study filed under that program in Properties, Programs: the one chosen for the page.
+
+**The case study of a program page is chosen in the case study itself**: the box "Program page" in its editor, "Show this case study on the page of its program". Ticking it takes the tick off the case study of the same program that had it, and the box says which one that is. While no published case study of the program has the tick, the section does not show: filing a case study under a program is not enough to put it on the page. The four queries have the role `cases-program`, which `inc/case-studies.php` acts on.
+
+The four queries share one card, "Program case study card" (Kadence > Query Cards), so a change to the card shows on the four pages.
 
 | On the card | Block | Dynamic content |
 |---|---|---|

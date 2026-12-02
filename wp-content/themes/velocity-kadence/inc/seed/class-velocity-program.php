@@ -1089,7 +1089,7 @@ class Velocity_Program {
 
 	/**
 	 * The case study of each program: a Kadence query (Kadence, Queries)
-	 * that lists the latest case study filed under the program. The four
+	 * that lists the case study of the program chosen for its page. The four
 	 * share one card (Kadence, Query Cards).
 	 *
 	 * @return array[] By program key, as Velocity_Seed::query_meta() takes them.
@@ -1112,6 +1112,9 @@ class Velocity_Program {
 				// One card for the four queries.
 				'card_key'   => 'case-study',
 				'card_title' => 'Program case study card',
+				// inc/case-studies.php lists the one case study of the program
+				// that has the tick "Show on the page of its program".
+				'meta'       => array( '_vm_query_role' => 'cases-program' ),
 			);
 		}
 
@@ -1314,7 +1317,7 @@ class Velocity_Program {
 	}
 
 	/**
-	 * A deal that fits: the program's latest case study.
+	 * A deal that fits: the case study chosen for the program's page.
 	 *
 	 * The list is the Kadence query "Program case study: ...". It has no
 	 * space of its own, so the page closes up while the program has no case
