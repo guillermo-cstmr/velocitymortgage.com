@@ -408,6 +408,8 @@ class Velocity_Partner {
 			'subLabelPlacement'    => 'above',
 			// The design marks a required field with "*".
 			'requiredIndicator'    => 'asterisk',
+			// The message of a field sent with a mistake shows under it.
+			'validationPlacement'  => 'below',
 			'enableHoneypot'       => true,
 			'button'               => array(
 				'type'     => 'text',
