@@ -835,7 +835,13 @@ body .gform_wrapper.gravity-theme form.vm-form-inline .gfield .validation_messag
 	color: inherit;
 }
 
-body .gform_wrapper.gravity-theme:has(form.vm-form-inline) .gform_validation_errors {
+/*
+ * The box that lists the mistakes above a form is kept for screen readers
+ * only where each mistake already shows at its field: the one-line form and
+ * the form of Become a Partner.
+ */
+body .gform_wrapper.gravity-theme:has(form.vm-form-inline) .gform_validation_errors,
+body .vm-form--partner .gform_wrapper.gravity-theme .gform_validation_errors {
 	position: absolute;
 	width: 1px;
 	height: 1px;
