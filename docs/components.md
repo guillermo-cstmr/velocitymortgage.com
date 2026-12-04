@@ -224,7 +224,7 @@ Forms are Gravity Forms. A page never embeds one by its number. It uses a patter
 | Contact form | The card with the "Contact Us" title and the contact form |
 | Newsletter sign-up | Heading, intro and the newsletter form. Put it inside a section or panel, which gives it its background |
 
-Inside each pattern the form is a Shortcode block: `[vm_form name="contact"]` or `[vm_form name="newsletter"]`. The shortcode finds the right form on each environment, so a page keeps working when it moves from staging to production. In the editor the block shows the shortcode text, not the form. Use Preview to see it.
+Inside each pattern the form is a Shortcode block: `[vm_form name="contact"]` or `[vm_form name="newsletter"]`. The Become a Partner page has a third one, `[vm_form name="partner"]`, with no pattern: the form belongs to that page. The shortcode finds the right form on each environment, so a page keeps working when it moves from staging to production. In the editor the block shows the shortcode text, not the form. Use Preview to see it.
 
 The card, the heading and the spacing around a form are normal blocks, edited in the sidebar. Do not rebuild the fields, the consent text or the button in the page.
 
@@ -232,6 +232,7 @@ The card, the heading and the spacing around a form are normal blocks, edited in
 |---|---|---|
 | Contact | Forms, "Contact Us Page" (form 12) | The consent checkbox is required. Notifications are the ones the form already had |
 | Newsletter | Forms, "Newsletter Signup" | Stores each sign-up as an entry and sends no email. The newsletter service is connected to this form once it is chosen. The consent line under the field is printed by the shortcode |
+| Become a Partner | Forms, "Become a Partner" | Created by `wp velocity seed-partner`, so its number differs between environments. Seven required fields and the consent checkbox. The email is asked twice: it is one Email field with "Enable Email Confirmation", and each of its two inputs shows its own label. A required field is marked with "*", as in the design. After registering, the broker lands on the thank-you page. See "The Become a Partner page" |
 | Broker Toolkit unlock | Forms, "Broker Toolkit Item Request" (form 14) | Opens by itself from the toolkit buttons. See [database-and-content.md](database-and-content.md), "Broker Toolkit" |
 
 A one-line form (`vm-form-inline`, the newsletter) sent with a mistake shows the message under its field, in the color of the text around it, and keeps the summary box Gravity Forms prints above the form for screen readers only. The look of every Gravity Form is in the theme's `style.css`, "Forms": fields, labels, checkbox, errors and the submit button, which follows the primary button and gets its arrow from `inc/forms.php`. A form with the CSS class `vm-form-inline`, set in its Gravity Forms settings, puts the field and the button on one line.
@@ -482,6 +483,28 @@ Each hero photo is one image exported from Figma, `assets/images/programs/hero-*
 - **Super Jumbo, "How large can a Super Jumbo loan be?"** says combined financing can reach "90% (i.e., 95% CLTV)". One of the two figures is wrong.
 - **The Flex I/O hero photo is a stock preview with a watermark**, and a comment in Figma asks for another photo.
 - **The Kadence Table has no setting for top alignment**, so a row's label is centered beside a long list, where the design aligns it to the top.
+
+## The Become a Partner page
+
+`/become-a-partner/` is a page, built by `wp velocity seed-partner` and edited in the block editor after that. Every "Become a Partner" button of the site points to it.
+
+| Section | What it is |
+|---|---|
+| Partner introduction and registration | A row of two columns on Light Blue. On the left, "Broker pitch": the page's only H1 and the intro ("Opening pitch"), three benefits ("Broker benefits", one Section each with an H3 and a line) and the trust line, with a rule above it that is the top border of its Section. On the right, "Registration form": a Section with the border and the radius, the H2 "Start Your Partnership" and the form |
+| Frequently asked questions | The same Accordion as on the other pages. See "Frequently asked questions" |
+
+The form is the Shortcode block `[vm_form name="partner"]`: the Gravity Form "Become a Partner". See "Forms".
+
+**The thank-you page** is `/become-a-partner/thank-you/`, a page under this one: the tick, "Thanks for registering!" and what happens next, on Brand Navy. The form sends the broker there after registering (Forms > Become a Partner > Settings > Confirmations). It has "noindex" in Yoast SEO, so search engines do not list it.
+
+### What is still open
+
+- **Salesforce.** The form saves each registration as an entry and emails the site's admin address. It sends nothing to Salesforce yet. Once Velocity gives the address of its webhook, its key and the name of each field, the webhook is added in Forms > Become a Partner > Settings > Webhooks, like the one of the Broker Toolkit form.
+- **reCAPTCHA.** The design shows one. The site has no reCAPTCHA keys (Forms > Settings > reCAPTCHA), so the form has no reCAPTCHA field, and Gravity Forms' honeypot stands in. With the keys in place, add the field in the form.
+- **The consent line.** The design says "Consent line · legal's · placeholder". The form uses the line of the contact form, adapted, until Velocity's legal team sends theirs. It is the label of the consent field of the form.
+- **"Your Velocity AE's Name" is required**, as in the design. A broker who is new to Velocity may have no account executive yet: to confirm with Velocity.
+- **Who gets the email.** The notification goes to the site's admin address, like the one of the Broker Toolkit form. To confirm with Velocity.
+- **The second benefit** reads as in the approved copy, "Getting answers the same day you ask a question lets you close deals quickly." The design has another line there.
 
 ## The Featured Deals page
 

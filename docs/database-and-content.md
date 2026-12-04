@@ -279,7 +279,8 @@ As of 2026-11-17. "Local" means built and reviewed on a LocalWP copy, with its c
 | Contact | `/contact/` | `seed-contact` | Built | The old page, moved to this address on 2026-11-19 |
 | Broker Tools | `/broker-tools/` | `seed-toolkit-page` | Built | Empty page |
 | Careers, and each job | `/careers/` | None: posts of the database | Copied from staging | The production version on the new theme. Not part of the redesign |
-| Become a Partner, Broker Login | Velocity's portal | None | Not ours to build: Figma marks them "client will develop, CSTMR to QA" | |
+| Become a Partner, and its thank-you page | `/become-a-partner/`, `/become-a-partner/thank-you/` | `seed-partner` | Built, with its form. The form is not connected to Salesforce yet | Not yet: the pages do not exist |
+| Broker Login | Velocity's portal | None | Not ours to build: Figma marks it "client will develop, CSTMR to QA" | |
 | News and Insights | `/news-insights/` | `seed-insights` | Built, as a Kadence Element. Tested with temporary articles | Not yet: default template |
 | An article of News and Insights | `/news-insights/...` | `seed-insights` | Built, as a Kadence Element. Tested with temporary articles | Not yet: default template |
 | Featured Deals | `/featured-deals/` | `seed-deals-page` | Built | The automatic list, on the default template |
@@ -297,7 +298,7 @@ To bring a page to staging: deploy the code, then run its command with `--execut
 
 Waiting on someone else:
 
-- The address of "Become a Partner" in Velocity's portal.
+- Become a Partner: the Salesforce webhook of its form (address, key and field names), the reCAPTCHA keys and the consent line. See [components.md](components.md), "The Become a Partner page".
 - The files of the two forms libraries of Broker Tools.
 - Case studies: only test ones are published, and none has the tick "Show this case study on the page of its program", so "A Deal That Fits" shows on no program page. The three boxes of that section are not defined in the design.
 - Copy: the open points listed under "What is still open" of each page in [components.md](components.md).
@@ -324,6 +325,7 @@ All of them are dry runs unless called with `--execute`.
 | `wp velocity seed-forms` | Updates the contact form to the design and adds its consent checkbox, and creates the newsletter form. Leaves them alone once done (see [components.md](components.md), "Forms") |
 | `wp velocity seed-contact` | Fills the Contact page, if it is empty: heading, ways to reach Velocity, the contact form and the offices map. `--force` rebuilds it and discards every change made in the editor (see [components.md](components.md), "Offices map") |
 | `wp velocity seed-company` | Creates the About Us page if it is missing and fills it, if it is empty. Its people and careers sections are Kadence queries, which it creates with their cards (Kadence > Queries and Query Cards); they read Staff and Careers, so the people and the positions need no seeding. `--force` rebuilds the page and discards every change made in the editor (see [components.md](components.md), "The About Us page") |
+| `wp velocity seed-partner` | Creates the Become a Partner page and its thank-you page, and fills the ones that are empty. Creates the Gravity Form "Become a Partner" if it does not exist, which sends the broker to the thank-you page. `--force` rebuilds the two pages and discards every change made in the editor; the form is never replaced. Needs Gravity Forms |
 | `wp velocity seed-process` | Creates the Process page if it is missing and fills it, if it is empty. `--force` rebuilds it and discards every change made in the editor (see [components.md](components.md), "The Process page") |
 | `wp velocity seed-program-pages` | Creates the four program pages under Programs Overview, their Kadence queries and the card they share, and fills the pages that are empty. Needs the programs in Properties, Programs (`seed-programs`). `--force` rebuilds them and discards every change made in the editor. `--page=30-year-fixed` (or `fast50`, `flex-io`, `super-jumbo`) does one program and leaves the other three alone (see [components.md](components.md), "The program pages") |
 | `wp velocity seed-programs-page` | Fills the Programs Overview page, if it is empty. Not the same as `seed-programs`, which fills in each program's details. `--force` rebuilds the page and discards every change made in the editor (see [components.md](components.md), "The Programs Overview page") |
@@ -346,6 +348,7 @@ Whatever the plan, production needs these once the code is there:
 - The legal pages and the 404: run `wp velocity seed-legal-pages --force --execute` and `wp velocity seed-404 --execute`. `--force` is needed because both pages already have the old site's content, which it replaces (WordPress keeps it as a revision). The old Privacy page had a text about cookies that the new one does not: the cookie banner has to be in place.
 - The four program pages: run `wp velocity seed-program-pages --execute`, after `rename-pages` and `seed-programs`. It creates the pages and their Kadence queries, which are posts of their own, so copying the blocks alone is not enough. Queries built before 2026-12-02 lack the role `cases-program` (post meta `_vm_query_role`), without which they list the latest case study of the program instead of the chosen one: staging got it with a one-time script. Then `wp velocity seed-chrome --menus --force --execute`, so the menus point to them. The "Explore ..." buttons of a home page and a Programs Overview page built before these pages existed still point to "#": set their links in the editor.
 - The About Us page: run `wp velocity seed-company --execute`, which also creates the page and its two Kadence queries. Copying the page's blocks alone is not enough: the queries are posts of their own, and their IDs differ between environments. Then `wp velocity seed-chrome --menus --force --execute`, so "About Us" and "Our Team" in the menus point to it.
+- Become a Partner: run `wp velocity seed-partner --execute`. It creates the two pages and the form, whose number differs between environments, so copying the blocks alone is not enough. Then add the Salesforce webhook to the form, if Velocity has given it.
 - The Contact page: copy its blocks from staging, or run `wp velocity seed-contact --execute` after `seed-forms`, which it needs for the form.
 - The loan amounts of existing deals saved as numbers, so Featured Deals sorts by amount. Saving each deal once does it, or a script can.
 - Super Jumbo is not in the menus, as in the design. To confirm with design whether that is on purpose.
@@ -386,7 +389,7 @@ Tested this way on Local on 2026-11-17, from the window and from the page. Not t
 **Still open on this page:**
 
 - The two forms libraries are empty until Velocity sends the files. Their titles show with nothing under them.
-- "Become a Partner" links, here and on every page, point to `/become-a-partner/`, which does not exist. Figma marks that page and Broker Login as built by Velocity in their portal (generatevelocity.com). The links need the portal's address, and `/become-a-partner/` a redirect to it.
+- "Become a Partner" links, here and on every page, point to `/become-a-partner/`, the page built by `wp velocity seed-partner`. Broker Login is still Velocity's to build, in their portal (generatevelocity.com).
 - The "Broker Resources" card links to `/broker-resources/`, an empty page.
 - Form 14 asks for the name as first and last, in one column. The design shows one name field and two columns. Changing the fields may change what reaches Salesforce, so it waits for Velocity.
 - Google Tag Manager loads on every environment: the check that limits it to production is commented out in `global-scripts.php`. A test on staging or Local can show up in Analytics.

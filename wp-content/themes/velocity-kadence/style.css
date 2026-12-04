@@ -571,6 +571,48 @@ body .gform_wrapper.gravity-theme .gform_required_legend {
 	display: none;
 }
 
+/*
+ * A field asked twice, such as an email and its confirmation: each input
+ * shows its own label, which looks like the label of a field, and the two
+ * sit as far apart as two fields.
+ */
+body .gform_wrapper.gravity-theme .ginput_container_email.ginput_complex {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 20px 16px;
+}
+
+body .gform_wrapper.gravity-theme .gform_fields .gfield .ginput_container_email.ginput_complex.ginput_container > span:is(.ginput_left, .ginput_right) {
+	width: auto;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+}
+
+@media (max-width: 640px) {
+	body .gform_wrapper.gravity-theme .ginput_container_email.ginput_complex {
+		grid-template-columns: 1fr;
+	}
+}
+
+body .gform_wrapper.gravity-theme .ginput_container_email.ginput_complex > .gf_clear {
+	display: none;
+}
+
+body .gform_wrapper.gravity-theme .ginput_container_email.ginput_complex label {
+	margin: 0 0 8px;
+	padding: 0;
+	color: var(--global-palette3);
+	font-size: 16px;
+	line-height: 1.5;
+}
+
+body .gform_wrapper.gravity-theme .gfield_contains_required .ginput_container_email.ginput_complex label::after {
+	content: "*";
+	padding-left: 2px;
+	font-size: 13px;
+}
+
 body .gform_wrapper.gravity-theme .gfield input:where([type="text"], [type="email"], [type="tel"], [type="url"], [type="number"], [type="password"]),
 body .gform_wrapper.gravity-theme .gfield select,
 body .gform_wrapper.gravity-theme .gfield textarea {

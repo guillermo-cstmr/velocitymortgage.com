@@ -10,6 +10,7 @@ footer and menus as block content. They only load for WP-CLI, behind the
 | `class-velocity-seed.php` | Shared pieces: header, footer, menus, block helpers, Kadence queries |
 | `class-velocity-home.php` | The home page, and the helpers every page builder uses |
 | `class-velocity-contact.php` | Contact |
+| `class-velocity-partner.php` | Become a Partner, its thank-you page and its form |
 | `class-velocity-company.php` | About Us |
 | `class-velocity-programs.php` | Programs Overview |
 | `class-velocity-program.php` | The four program pages: 30-Year Fixed, Fast50, Flex I/O, Super Jumbo |

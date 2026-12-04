@@ -3,8 +3,9 @@
  * Shared forms.
  *
  * Pages do not embed a Gravity Form by its number. They use the shortcode
- * [vm_form name="contact"] or [vm_form name="newsletter"], usually through
- * the patterns "Contact form" and "Newsletter sign-up". The shortcode finds
+ * [vm_form name="contact"], [vm_form name="newsletter"] or
+ * [vm_form name="partner"], usually through the patterns "Contact form"
+ * and "Newsletter sign-up". The shortcode finds
  * the right form on each environment, so a page keeps working when it is
  * moved between them, and the consent wording lives in one place.
  *
@@ -24,6 +25,13 @@ defined( 'ABSPATH' ) || exit;
 const VM_NEWSLETTER_FORM_TITLE = 'Newsletter Signup';
 
 /**
+ * Title of the form of the Become a Partner page. It is created by
+ * "wp velocity seed-partner", so its number differs between environments
+ * and it is found by this title.
+ */
+const VM_PARTNER_FORM_TITLE = 'Become a Partner';
+
+/**
  * Number of the "Contact Us Page" form. The same on staging and production.
  */
 const VM_CONTACT_FORM_ID = 12;
@@ -31,7 +39,7 @@ const VM_CONTACT_FORM_ID = 12;
 /**
  * Gravity Form number for a shared form.
  *
- * @param string $name "contact" or "newsletter".
+ * @param string $name "contact", "newsletter" or "partner".
  * @return int Form ID, or 0 when it does not exist.
  */
 function vm_form_id( $name ) {
@@ -45,6 +53,10 @@ function vm_form_id( $name ) {
 
 	if ( 'newsletter' === $name ) {
 		return (int) GFFormsModel::get_form_id( VM_NEWSLETTER_FORM_TITLE );
+	}
+
+	if ( 'partner' === $name ) {
+		return (int) GFFormsModel::get_form_id( VM_PARTNER_FORM_TITLE );
 	}
 
 	return 0;
@@ -64,7 +76,7 @@ function vm_form_shortcode( $atts ) {
 	if ( ! $id ) {
 		// Visible only to editors, so a missing form is noticed while building.
 		return current_user_can( 'edit_posts' )
-			? '<p><em>' . esc_html( sprintf( 'The "%s" form does not exist here. Run: wp velocity seed-forms --execute', $name ) ) . '</em></p>'
+			? '<p><em>' . esc_html( sprintf( 'The "%1$s" form does not exist here. Run: wp velocity %2$s --execute', $name, 'partner' === $name ? 'seed-partner' : 'seed-forms' ) ) . '</em></p>'
 			: '';
 	}
 
