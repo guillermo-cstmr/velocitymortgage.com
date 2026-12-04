@@ -492,6 +492,136 @@ class Velocity_CLI {
 	}
 
 	/**
+	 * Builds Become a Partner: the page, its thank-you page and its form.
+	 *
+	 * It creates the page with the slug "become-a-partner" and, under it, the
+	 * page "thank-you", which search engines are asked not to list. It also
+	 * creates the Gravity Form "Become a Partner", which sends the broker to
+	 * the thank-you page after registering and an email to the site's admin
+	 * address.
+	 *
+	 * The form sends nothing to Salesforce: its webhook is added in Forms, in
+	 * the form's settings, once Velocity gives its address and fields.
+	 *
+	 * Without --execute it only reports what it would do. A page that already
+	 * has content and a form that already exists are left alone, so editor
+	 * work is never overwritten.
+	 *
+	 * ## OPTIONS
+	 *
+	 * [--execute]
+	 * : Create what is missing and write the content of the empty pages.
+	 *
+	 * [--force]
+	 * : Replace the content of the two pages even if they have some. This
+	 * DISCARDS what is there. WordPress keeps the old version as a revision.
+	 * The form is never replaced.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp velocity seed-partner
+	 *     wp velocity seed-partner --execute
+	 *
+	 * @subcommand seed-partner
+	 *
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Flags.
+	 */
+	public function seed_partner( $args, $assoc_args ) {
+		$this->execute = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'execute', false );
+		$this->force   = (bool) WP_CLI\Utils\get_flag_value( $assoc_args, 'force', false );
+
+		if ( ! class_exists( 'GFAPI' ) ) {
+			WP_CLI::error( 'Gravity Forms must be active.' );
+		}
+
+		WP_CLI::log( $this->execute ? 'EXECUTING.' : 'DRY RUN. Nothing is changed. Add --execute to apply.' );
+
+		$page_id   = $this->seed_partner_page( Velocity_Partner::SLUG, 'Become a Partner', 0 );
+		$thanks_id = $this->seed_partner_page( Velocity_Partner::THANKS_SLUG, 'Thanks for Registering', $page_id );
+
+		if ( $thanks_id && $this->execute ) {
+			// Yoast SEO: ask search engines not to list the thank-you page.
+			update_post_meta( $thanks_id, '_yoast_wpseo_meta-robots-noindex', '1' );
+		}
+
+		$form_id = (int) GFFormsModel::get_form_id( VM_PARTNER_FORM_TITLE );
+
+		if ( $form_id ) {
+			WP_CLI::log( sprintf( '  keep     form  "%s" (#%d)', VM_PARTNER_FORM_TITLE, $form_id ) );
+		} else {
+			WP_CLI::log( sprintf( '  create   form  "%s": seven required fields (the email is asked twice) and the consent checkbox, an email to the admin address, no webhook', VM_PARTNER_FORM_TITLE ) );
+
+			if ( $this->execute ) {
+				$form_id = GFAPI::add_form( Velocity_Partner::form( $thanks_id ) );
+
+				if ( is_wp_error( $form_id ) ) {
+					WP_CLI::error( $form_id->get_error_message() );
+				}
+			}
+		}
+
+		if ( ! get_option( 'rg_gforms_captcha_public_key' ) ) {
+			WP_CLI::warning( 'The site has no reCAPTCHA keys (Forms > Settings > reCAPTCHA), so the form has no reCAPTCHA field. Add the field in the form once the keys are in place.' );
+		}
+
+		WP_CLI::success( $this->execute ? 'Become a Partner is in place. Edit the pages in the block editor and the form in Forms from now on.' : 'Dry run finished.' );
+	}
+
+	/**
+	 * Create one of the two Become a Partner pages if it is missing, and fill
+	 * it if it is empty.
+	 *
+	 * @param string $slug   Page slug.
+	 * @param string $title  Page title.
+	 * @param int    $parent ID of the page it sits under, or 0.
+	 * @return int Page ID, or 0 on a dry run for a page that does not exist.
+	 */
+	private function seed_partner_page( $slug, $title, $parent ) {
+		$thanks = Velocity_Partner::THANKS_SLUG === $slug;
+		$page   = get_page_by_path( $thanks ? Velocity_Partner::SLUG . '/' . $slug : $slug );
+
+		if ( $page && '' !== trim( $page->post_content ) && ! $this->force ) {
+			WP_CLI::log( sprintf( '  keep     page  %s (#%d): it already has content', $title, $page->ID ) );
+			return (int) $page->ID;
+		}
+
+		WP_CLI::log( sprintf( '  %s   page  %s', $page ? 'fill  ' : 'create', $title ) );
+
+		if ( ! $this->execute ) {
+			return $page ? (int) $page->ID : 0;
+		}
+
+		if ( $page ) {
+			$page_id = (int) $page->ID;
+		} else {
+			$page_id = wp_insert_post(
+				array(
+					'post_type'   => 'page',
+					'post_title'  => $title,
+					'post_name'   => $slug,
+					'post_parent' => (int) $parent,
+					'post_status' => 'publish',
+				),
+				true
+			);
+
+			if ( is_wp_error( $page_id ) ) {
+				WP_CLI::error( $page_id->get_error_message() );
+			}
+		}
+
+		wp_update_post(
+			array(
+				'ID'           => $page_id,
+				'post_content' => wp_slash( $thanks ? Velocity_Partner::thanks( $page_id ) : Velocity_Partner::content( $page_id ) ),
+			)
+		);
+
+		return (int) $page_id;
+	}
+
+	/**
 	 * Fills the About Us page with its sections as block content.
 	 *
 	 * It writes to the page with the slug "about", and creates that page

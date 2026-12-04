@@ -45,6 +45,7 @@ if ( defined( 'WP_CLI' ) && WP_CLI ) {
 	require_once VELOCITY_KADENCE_DIR . '/inc/seed/class-velocity-process.php';
 	require_once VELOCITY_KADENCE_DIR . '/inc/seed/class-velocity-insights.php';
 	require_once VELOCITY_KADENCE_DIR . '/inc/seed/class-velocity-cases.php';
+	require_once VELOCITY_KADENCE_DIR . '/inc/seed/class-velocity-partner.php';
 	require_once VELOCITY_KADENCE_DIR . '/inc/seed/class-velocity-cli.php';
 }
 
