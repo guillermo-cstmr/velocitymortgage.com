@@ -85,7 +85,9 @@ function vm_form_shortcode( $atts ) {
 
 	if ( 'newsletter' === $name ) {
 		$note = sprintf(
-			'<p class="vm-form__note">By subscribing you agree to marketing communications from Velocity. Review our <a href="%s">Privacy Policy</a>.</p>',
+			// The line approved by Velocity's compliance team.
+			'<p class="vm-form__note">Subscription is intended for use by mortgage professionals only. By subscribing you confirm you are a mortgage professional, and agree to marketing communications from Velocity Commercial Capital, LLC dba Velocity Mortgage Capital. Please review the related <a href="%1$s">terms of use</a> and <a href="%2$s">privacy policy</a>.</p>',
+			esc_url( home_url( '/terms-of-use/' ) ),
 			esc_url( home_url( '/privacy/' ) )
 		);
 	}
