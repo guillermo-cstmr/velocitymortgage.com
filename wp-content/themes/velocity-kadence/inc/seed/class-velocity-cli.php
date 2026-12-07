@@ -500,7 +500,7 @@ class Velocity_CLI {
 	 * the thank-you page after registering and an email to the site's admin
 	 * address.
 	 *
-	 * The form sends nothing to Salesforce: its webhook is added in Forms, in
+	 * The form sends nothing to Velocity's API: its webhook is added in Forms, in
 	 * the form's settings, once Velocity gives its address and fields.
 	 *
 	 * Without --execute it only reports what it would do. A page that already
@@ -550,7 +550,7 @@ class Velocity_CLI {
 		if ( $form_id ) {
 			WP_CLI::log( sprintf( '  keep     form  "%s" (#%d)', VM_PARTNER_FORM_TITLE, $form_id ) );
 		} else {
-			WP_CLI::log( sprintf( '  create   form  "%s": seven required fields (the email is asked twice) and the consent checkbox, an email to the admin address, no webhook', VM_PARTNER_FORM_TITLE ) );
+			WP_CLI::log( sprintf( '  create   form  "%s": seven fields (the email is asked twice, the name of the AE is optional) and the consent checkbox, an email to the admin address, no webhook', VM_PARTNER_FORM_TITLE ) );
 
 			if ( $this->execute ) {
 				$form_id = GFAPI::add_form( Velocity_Partner::form( $thanks_id ) );

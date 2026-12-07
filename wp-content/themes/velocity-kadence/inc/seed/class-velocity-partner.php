@@ -377,12 +377,12 @@ class Velocity_Partner {
 	/**
 	 * The Gravity Form of the page, as GFAPI::add_form() takes it.
 	 *
-	 * Seven fields, all required, the email asked twice, and the consent
+	 * Seven fields, the email asked twice, and the consent
 	 * checkbox. The design has a
 	 * reCAPTCHA too: it is left out until the site has its reCAPTCHA keys
 	 * (Forms, Settings, reCAPTCHA), and Gravity Forms' honeypot stands in.
 	 *
-	 * It sends nothing to Salesforce yet: the webhook is added in Forms, in
+	 * It sends nothing to Velocity's API yet: the webhook is added in Forms, in
 	 * the form's settings, once Velocity gives its address and fields.
 	 *
 	 * @param int $thanks_id ID of the thank-you page, where the form sends
@@ -504,7 +504,10 @@ class Velocity_Partner {
 					'id'                   => 7,
 					'label'                => 'Your Velocity AE’s Name',
 					'placeholder'          => 'AE’s Name',
-					'isRequired'           => true,
+					// Optional, as Velocity asked: a new broker often has no
+					// account executive yet.
+					'isRequired'           => false,
+					'description'          => 'If you’re already working with a Velocity AE, enter their name',
 					'size'                 => 'large',
 					'layoutGridColumnSpan' => 12,
 				),
@@ -514,8 +517,8 @@ class Velocity_Partner {
 					'label'                => 'Consent',
 					'labelPlacement'       => 'hidden_label',
 					'isRequired'           => true,
-					// The design leaves this line to Velocity's legal team.
-					'checkboxLabel'        => 'I agree that Velocity may contact me about my registration. I have read the <a href="/privacy/">Privacy Policy</a>.',
+					// The line approved by Velocity's compliance team.
+					'checkboxLabel'        => 'Subscription is intended for use by mortgage professionals only. By submitting this form you confirm you are a mortgage professional, and agree to marketing communications from Velocity Commercial Capital, LLC dba Velocity Mortgage Capital. Please review the related <a href="/terms-of-use/">terms of use</a> and <a href="/privacy/">privacy policy</a>.',
 					'description'          => '',
 					'layoutGridColumnSpan' => 12,
 					'inputs'               => array(
