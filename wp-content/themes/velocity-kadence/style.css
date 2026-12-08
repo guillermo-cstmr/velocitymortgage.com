@@ -654,6 +654,15 @@ body .gform_wrapper.gravity-theme .gfield select:has(option.gf_placeholder:check
 	color: var(--global-palette6);
 }
 
+/*
+ * Become a Partner: a lighter placeholder, so an empty field does not read
+ * as filled in. It is the lightest gray that still passes contrast on white.
+ */
+body .vm-form--partner .gform_wrapper.gravity-theme .gfield ::placeholder,
+body .vm-form--partner .gform_wrapper.gravity-theme .gfield select:has(option.gf_placeholder:checked) {
+	color: #767676;
+}
+
 body .gform_wrapper.gravity-theme .gfield input:focus,
 body .gform_wrapper.gravity-theme .gfield select:focus,
 body .gform_wrapper.gravity-theme .gfield textarea:focus {

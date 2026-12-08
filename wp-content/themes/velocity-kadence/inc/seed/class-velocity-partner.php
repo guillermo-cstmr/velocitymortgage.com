@@ -382,6 +382,9 @@ class Velocity_Partner {
 	 * reCAPTCHA too: it is left out until the site has its reCAPTCHA keys
 	 * (Forms, Settings, reCAPTCHA), and Gravity Forms' honeypot stands in.
 	 *
+	 * Only the fields whose format is not said by their label have a
+	 * placeholder: the two emails, the state and the phone.
+	 *
 	 * It sends nothing to Velocity's API yet: the webhook is added in Forms, in
 	 * the form's settings, once Velocity gives its address and fields.
 	 *
@@ -421,7 +424,6 @@ class Velocity_Partner {
 					'type'                 => 'text',
 					'id'                   => 1,
 					'label'                => 'First Name',
-					'placeholder'          => 'First name',
 					'isRequired'           => true,
 					'size'                 => 'large',
 					'layoutGridColumnSpan' => 6,
@@ -431,7 +433,6 @@ class Velocity_Partner {
 					'type'                 => 'text',
 					'id'                   => 2,
 					'label'                => 'Last Name',
-					'placeholder'          => 'Last name',
 					'isRequired'           => true,
 					'size'                 => 'large',
 					'layoutGridColumnSpan' => 6,
@@ -472,7 +473,7 @@ class Velocity_Partner {
 					'type'                 => 'select',
 					'id'                   => 4,
 					'label'                => 'State',
-					'placeholder'          => 'Your state',
+					'placeholder'          => 'Select',
 					'isRequired'           => true,
 					'size'                 => 'large',
 					'choices'              => $choices,
@@ -482,7 +483,6 @@ class Velocity_Partner {
 					'type'                 => 'text',
 					'id'                   => 5,
 					'label'                => 'Company Name',
-					'placeholder'          => 'Company Name',
 					'isRequired'           => true,
 					'size'                 => 'large',
 					'layoutGridColumnSpan' => 6,
@@ -503,7 +503,6 @@ class Velocity_Partner {
 					'type'                 => 'text',
 					'id'                   => 7,
 					'label'                => 'Your Velocity AE’s Name',
-					'placeholder'          => 'AE’s Name',
 					// Optional, as Velocity asked: a new broker often has no
 					// account executive yet.
 					'isRequired'           => false,
