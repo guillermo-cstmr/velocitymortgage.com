@@ -3,8 +3,8 @@
  * Loan scenario calculator: markup.
  *
  * Every result card is printed, and all but the default one are hidden.
- * view.js only shows and hides them, so the copy lives here and in
- * config.php, never in JavaScript. Without JavaScript the default card
+ * view.js only shows and hides them and fills in the message of the result,
+ * so the copy lives here and in config.php, never in JavaScript. Without JavaScript the default card
  * still shows.
  *
  * @package Velocity_Kadence
@@ -46,21 +46,17 @@ foreach ( $vm_calc['programs'] as $vm_key => $vm_program ) {
 			),
 			'strlen'
 		),
-		'rules'       => $vm_program['rules'],
 	);
 }
 
-// What the browser needs to decide: the rules, not the copy.
+// What the browser needs to decide: the results and their messages.
 $vm_rules = array(
 	'programs' => array(),
-	'reasons'  => $vm_calc['reasons'],
+	'results'  => $vm_calc['results'],
 	'noFit'    => $vm_calc['no_fit']['default'],
 );
 foreach ( $vm_programs as $vm_key => $vm_program ) {
-	$vm_rules['programs'][ $vm_key ] = array(
-		'name'  => $vm_program['name'],
-		'rules' => $vm_program['rules'],
-	);
+	$vm_rules['programs'][ $vm_key ] = array( 'name' => $vm_program['name'] );
 }
 
 $vm_check = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -98,6 +94,7 @@ $vm_check = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" 
 					<h3 class="vm-calc__title"><?php echo esc_html( $vm_program['name'] ); ?></h3>
 					<span class="vm-calc__badge"><?php echo $vm_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>Fits</span>
 				</div>
+				<p class="vm-calc__note" hidden></p>
 				<?php if ( '' !== $vm_program['description'] ) : ?>
 					<p class="vm-calc__desc"><?php echo esc_html( $vm_program['description'] ); ?></p>
 				<?php endif; ?>

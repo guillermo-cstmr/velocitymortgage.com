@@ -184,6 +184,22 @@
 	line-height: 1.47;
 }
 
+/* The message of a result: why this program, or what is still to confirm. */
+.vm-calc .vm-calc__note {
+	margin: 16px 0 0;
+	padding: 10px 12px;
+	border-left: 3px solid var(--global-palette1);
+	border-radius: 0 6px 6px 0;
+	background: rgba(255, 255, 255, 0.6);
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.4;
+}
+
+.vm-calc .vm-calc__note[hidden] {
+	display: none;
+}
+
 .vm-calc .vm-calc__specs {
 	display: flex;
 	flex-direction: column;
