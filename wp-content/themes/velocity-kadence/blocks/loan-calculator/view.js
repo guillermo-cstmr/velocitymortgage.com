@@ -1,5 +1,5 @@
 /**
- * Loan scenario calculator: picks the result card when Calculate is pressed.
+ * Loan scenario calculator: picks the result card each time an answer changes.
  *
  * The results come from config.php, printed by render.php in data-rules.
  * This file holds no copy and no thresholds: it reads the rows in order and
@@ -44,7 +44,8 @@
 		return { program: 'none', message: '' };
 	}
 
-	function show( root, config, result ) {
+	// "announce" is false when nobody asked: screen readers stay quiet then.
+	function show( root, config, result, announce ) {
 		var fits = result.program !== 'none';
 		var message = result.message || ( fits ? '' : config.noFit );
 
@@ -64,6 +65,10 @@
 			root.querySelector( '.vm-calc__reason' ).textContent = message;
 		}
 
+		if ( ! announce ) {
+			return;
+		}
+
 		root.querySelector( '.vm-calc__status' ).textContent = fits
 			? 'Result: ' + config.programs[ result.program ].name + '. ' + message
 			: 'Result: no program fits. ' + message;
@@ -80,9 +85,24 @@
 
 		var form = root.querySelector( '.vm-calc__form' );
 
+		function update( announce ) {
+			show( root, config, evaluate( config, read( form ) ), announce );
+		}
+
+		// There is no button: every change of an answer gives its result.
+		form.addEventListener( 'change', function () {
+			update( true );
+		} );
+
+		// A browser can bring back earlier answers on reload or on Back.
+		window.addEventListener( 'pageshow', function () {
+			update( false );
+		} );
+
+		// Enter in a field must not send the form.
 		form.addEventListener( 'submit', function ( event ) {
 			event.preventDefault();
-			show( root, config, evaluate( config, read( form ) ) );
+			update( true );
 		} );
 	}
 

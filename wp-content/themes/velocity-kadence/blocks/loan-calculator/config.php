@@ -78,7 +78,7 @@ return array(
 	// The checkbox under the FICO. Its field is "events": "yes" when ticked, "no" when not.
 	'events_label'    => 'Borrower has a bankruptcy, NOD or mortgage lates',
 
-	// The card shown before anyone presses Calculate. Must match the defaults above.
+	// The card shown before anyone changes an answer. Must match the defaults above.
 	'default_program' => '30yf',
 
 	/*
