@@ -64,7 +64,7 @@ return array(
 			),
 		),
 		'credit'   => array(
-			'label'   => 'Borrower’s mid FICO',
+			'label'   => 'Investor’s credit score',
 			'default' => '675',
 			'options' => array(
 				'675'       => '675+',
@@ -75,7 +75,7 @@ return array(
 		),
 	),
 
-	// The checkbox under the FICO. Its field is "events": "yes" when ticked, "no" when not.
+	// The checkbox under the credit score. Its field is "events": "yes" when ticked, "no" when not.
 	'events_label'    => 'Borrower has a bankruptcy, NOD or mortgage lates',
 
 	// The card shown before anyone changes an answer. Must match the defaults above.
