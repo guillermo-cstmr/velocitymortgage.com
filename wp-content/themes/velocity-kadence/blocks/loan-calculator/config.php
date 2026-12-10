@@ -50,7 +50,7 @@ return array(
 			'label'   => 'Property type',
 			'default' => '1-4',
 			'options' => array(
-				'1-4'        => '1–4 units (SFR, condo, 2–4 units)',
+				'1-4'        => '1–4 units',
 				'multi'      => 'Multifamily or mixed-use (5+ units)',
 				'commercial' => 'Commercial (Office, retail, warehouse, more)',
 			),
