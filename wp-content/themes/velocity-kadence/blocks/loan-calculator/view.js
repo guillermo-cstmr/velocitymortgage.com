@@ -1,9 +1,9 @@
 /**
  * Loan scenario calculator: picks the result card when Calculate is pressed.
  *
- * The rules come from config.php, printed by render.php in data-rules.
- * This file holds no copy and no thresholds, only the order in which the
- * candidates are considered. See the comment at the top of config.php.
+ * The results come from config.php, printed by render.php in data-rules.
+ * This file holds no copy and no thresholds: it reads the rows in order and
+ * takes the first one that matches. See the comment at the top of config.php.
  */
 ( function () {
 	'use strict';
@@ -20,53 +20,53 @@
 		return values;
 	}
 
-	// The program that fits these answers, or the reason none does.
-	function evaluate( config, v ) {
-		if ( v.property !== '1-4' ) {
-			return { reason: config.reasons.property };
-		}
-
-		if ( v.amount === 'over-10mm' ) {
-			return { reason: config.reasons[ 'over-10mm' ] };
-		}
-
-		var candidate;
-
-		if ( v.plan === 'bridge' ) {
-			candidate = 'flex-io';
-		} else if ( v.amount === '2mm-10mm' ) {
-			candidate = 'super-jumbo';
-		} else if ( v.events === 'yes' || v.credit === '600' || v.credit === 'below-600' ) {
-			candidate = 'fast50';
-		} else {
-			candidate = '30yf';
-		}
-
-		var rules = config.programs[ candidate ].rules;
-
-		for ( var i = 0; i < rules.length; i++ ) {
-			if ( rules[ i ][ 1 ].indexOf( v[ rules[ i ][ 0 ] ] ) === -1 ) {
-				return { reason: rules[ i ][ 2 ] };
+	function matches( when, v ) {
+		for ( var field in when ) {
+			if ( Object.prototype.hasOwnProperty.call( when, field ) && when[ field ].indexOf( v[ field ] ) === -1 ) {
+				return false;
 			}
 		}
 
-		return { program: candidate };
+		return true;
+	}
+
+	// The first row that matches these answers: its program and its message.
+	function evaluate( config, v ) {
+		for ( var i = 0; i < config.results.length; i++ ) {
+			if ( matches( config.results[ i ].when, v ) ) {
+				return {
+					program: config.results[ i ].program,
+					message: config.results[ i ].message || '',
+				};
+			}
+		}
+
+		return { program: 'none', message: '' };
 	}
 
 	function show( root, config, result ) {
-		var key = result.program || 'none';
+		var fits = result.program !== 'none';
+		var message = result.message || ( fits ? '' : config.noFit );
 
 		Array.prototype.forEach.call( root.querySelectorAll( '.vm-calc__card' ), function ( card ) {
-			card.hidden = card.getAttribute( 'data-program' ) !== key;
+			var chosen = card.getAttribute( 'data-program' ) === result.program;
+			var note = card.querySelector( '.vm-calc__note' );
+
+			card.hidden = ! chosen;
+
+			if ( note ) {
+				note.textContent = chosen ? message : '';
+				note.hidden = ! chosen || ! message;
+			}
 		} );
 
-		if ( ! result.program ) {
-			root.querySelector( '.vm-calc__reason' ).textContent = result.reason || config.noFit;
+		if ( ! fits ) {
+			root.querySelector( '.vm-calc__reason' ).textContent = message;
 		}
 
-		root.querySelector( '.vm-calc__status' ).textContent = result.program
-			? 'Result: ' + config.programs[ result.program ].name + ' fits this scenario.'
-			: 'Result: no program fits. ' + ( result.reason || config.noFit );
+		root.querySelector( '.vm-calc__status' ).textContent = fits
+			? 'Result: ' + config.programs[ result.program ].name + '. ' + message
+			: 'Result: no program fits. ' + message;
 	}
 
 	function init( root ) {

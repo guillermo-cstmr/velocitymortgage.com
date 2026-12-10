@@ -714,11 +714,15 @@ A Kadence Element, "404 page" (Kadence > Elements), built by `wp velocity seed-4
 
 A block of the theme, "Loan Scenario Calculator", in `blocks/loan-calculator`. It has no settings in the editor: the editor shows it as it looks on the site, but it cannot be clicked there. To try it, use Preview or the published page.
 
-What it decides comes from `blocks/loan-calculator/config.php`: the options of each select, the rules of each program, and the messages shown when no program fits.
+It asks four questions (loan type, property type, loan amount and the borrower's mid FICO) and has one checkbox for credit events. It shows the program that fits best, or a card that sends the broker to an account executive. It never shows rates or pricing.
+
+What it decides comes from `blocks/loan-calculator/config.php`: the options of each select and the list "results". Each row of that list says which answers it applies to, the program it gives, and the message shown on the card. The list is read from top to bottom and the first row that matches wins, so the narrow cases come first. The source is Velocity's sheet "Velocity Loan Scenario Calculator Logic" (December 10, 2026).
+
+A result can carry a message, shown above the program's description: a note that the account executive will confirm eligibility, or the reason a bridge request ends in another program.
 
 What it shows comes from the programs themselves, in Properties, Programs: name, short description, loan amounts, max LTV, term, time to close and the link to the program page. Those are the same programs the deals are tagged with, so a program's details are written once. A field left empty is left out of the card.
 
-The rules that are assumptions, pending confirmation from Velocity, are marked "Assumption" in that file.
+The messages that are drafts, pending confirmation from Velocity, are marked "Draft" in that file: the endings that say why a bridge request goes to Fast50.
 
 ## Hero video
 
