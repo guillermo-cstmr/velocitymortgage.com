@@ -2,6 +2,7 @@
 /**
  * Loan scenario calculator: markup.
  *
+ * There is no button: the result follows the answers as they change.
  * Every result card is printed, and all but the default one are hidden.
  * view.js only shows and hides them and fills in the message of the result,
  * so the copy lives here and in config.php, never in JavaScript. Without JavaScript the default card
@@ -81,8 +82,6 @@ $vm_check = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" 
 				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>
-
-		<button type="submit" class="vm-calc__submit">Calculate</button>
 	</form>
 
 	<div class="vm-calc__result">

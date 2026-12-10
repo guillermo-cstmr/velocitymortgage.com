@@ -50,7 +50,7 @@ return array(
 			'label'   => 'Property type',
 			'default' => '1-4',
 			'options' => array(
-				'1-4'        => '1–4 units (SFR, condo, 2–4 units)',
+				'1-4'        => '1–4 units',
 				'multi'      => 'Multifamily or mixed-use (5+ units)',
 				'commercial' => 'Commercial (Office, retail, warehouse, more)',
 			),
@@ -64,7 +64,7 @@ return array(
 			),
 		),
 		'credit'   => array(
-			'label'   => 'Borrower’s mid FICO',
+			'label'   => 'Investor’s credit score',
 			'default' => '675',
 			'options' => array(
 				'675'       => '675+',
@@ -75,10 +75,10 @@ return array(
 		),
 	),
 
-	// The checkbox under the FICO. Its field is "events": "yes" when ticked, "no" when not.
+	// The checkbox under the credit score. Its field is "events": "yes" when ticked, "no" when not.
 	'events_label'    => 'Borrower has a bankruptcy, NOD or mortgage lates',
 
-	// The card shown before anyone presses Calculate. Must match the defaults above.
+	// The card shown before anyone changes an answer. Must match the defaults above.
 	'default_program' => '30yf',
 
 	/*

@@ -97,36 +97,6 @@
 	accent-color: var(--global-palette1);
 }
 
-/* Calculate: an action styled as a link, as in the design. */
-.vm-calc .vm-calc__submit,
-.vm-calc .vm-calc__submit:hover,
-.vm-calc .vm-calc__submit:focus {
-	align-self: flex-start;
-	margin-top: 4px;
-	padding: 0;
-	border: 0;
-	border-radius: 0;
-	background: transparent;
-	box-shadow: none;
-	color: var(--global-palette1);
-	font-family: inherit;
-	font-size: 16px;
-	font-weight: 600;
-	line-height: 1.1;
-	text-decoration: underline;
-	text-underline-offset: 3px;
-	cursor: pointer;
-}
-
-.vm-calc .vm-calc__submit:hover {
-	color: var(--global-palette2);
-}
-
-.vm-calc .vm-calc__submit:focus-visible {
-	outline: 2px solid var(--global-palette5);
-	outline-offset: 3px;
-}
-
 /* Result. */
 .vm-calc .vm-calc__result {
 	display: flex;

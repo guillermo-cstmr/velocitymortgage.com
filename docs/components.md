@@ -714,7 +714,7 @@ A Kadence Element, "404 page" (Kadence > Elements), built by `wp velocity seed-4
 
 A block of the theme, "Loan Scenario Calculator", in `blocks/loan-calculator`. It has no settings in the editor: the editor shows it as it looks on the site, but it cannot be clicked there. To try it, use Preview or the published page.
 
-It asks four questions (loan type, property type, loan amount and the borrower's mid FICO) and has one checkbox for credit events. It shows the program that fits best, or a card that sends the broker to an account executive. It never shows rates or pricing.
+It asks four questions (loan type, property type, loan amount and the investor's credit score) and has one checkbox for credit events. There is no button: the result changes as soon as an answer does. It shows the program that fits best, or a card that sends the broker to an account executive. It never shows rates or pricing.
 
 What it decides comes from `blocks/loan-calculator/config.php`: the options of each select and the list "results". Each row of that list says which answers it applies to, the program it gives, and the message shown on the card. The list is read from top to bottom and the first row that matches wins, so the narrow cases come first. The source is Velocity's sheet "Velocity Loan Scenario Calculator Logic" (December 10, 2026).
 
