@@ -714,15 +714,15 @@ A Kadence Element, "404 page" (Kadence > Elements), built by `wp velocity seed-4
 
 A block of the theme, "Loan Scenario Calculator", in `blocks/loan-calculator`. It has no settings in the editor: the editor shows it as it looks on the site, but it cannot be clicked there. To try it, use Preview or the published page.
 
-It asks four questions (loan type, property type, loan amount and the investor's credit score) and has one checkbox for credit events. There is no button: the result changes as soon as an answer does. It shows the program that fits best, or a card that sends the broker to an account executive. It never shows rates or pricing.
+It asks five questions, each a select: loan type, property type, loan amount, the investor's credit score, and whether the borrower has a bankruptcy, a notice of default or late mortgage payments. There is no button: the result changes as soon as an answer does. It shows the program that fits best, or a card that sends the broker to an account executive. It never shows rates or pricing.
 
-What it decides comes from `blocks/loan-calculator/config.php`: the options of each select and the list "results". Each row of that list says which answers it applies to, the program it gives, and the message shown on the card. The list is read from top to bottom and the first row that matches wins, so the narrow cases come first. The source is Velocity's sheet "Velocity Loan Scenario Calculator Logic" (December 10, 2026).
+What it decides comes from `blocks/loan-calculator/config.php`, in two lists. "results" gives the program: each row says which answers it applies to, the program, and the sentences that start the message. It is read from top to bottom and the first row that matches wins, so the narrow cases come first. "notes" adds to the message: every note that matches is shown, and a note can depend on the program just chosen. The source is the sheet "Velocity Loan Scenario Calculator Matrix", approved by Velocity (December 15, 2026).
 
-A result can carry a message, shown above the program's description: a note that the account executive will confirm eligibility, or the reason a bridge request ends in another program.
+The message is shown above the program's description, one sentence per line: the reason a bridge request ends in another program, and what the account executive still has to confirm.
 
 What it shows comes from the programs themselves, in Properties, Programs: name, short description, loan amounts, max LTV, term, time to close and the link to the program page. Those are the same programs the deals are tagged with, so a program's details are written once. A field left empty is left out of the card.
 
-The messages that are drafts, pending confirmation from Velocity, are marked "Draft" in that file: the endings that say why a bridge request goes to Fast50.
+One thing is left out, pending the words from Velocity: when a request ends in Fast50, the sheet says the message also tells why Fast50, but gives no text for it. The calculator shows only the sentences the sheet gives.
 
 ## Hero video
 
