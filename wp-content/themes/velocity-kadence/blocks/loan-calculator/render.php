@@ -50,10 +50,11 @@ foreach ( $vm_calc['programs'] as $vm_key => $vm_program ) {
 	);
 }
 
-// What the browser needs to decide: the results and their messages.
+// What the browser needs to decide: the results, their messages and the notes.
 $vm_rules = array(
 	'programs' => array(),
 	'results'  => $vm_calc['results'],
+	'notes'    => $vm_calc['notes'],
 	'noFit'    => $vm_calc['no_fit']['default'],
 );
 foreach ( $vm_programs as $vm_key => $vm_program ) {
@@ -74,12 +75,6 @@ $vm_check = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" 
 						<?php endforeach; ?>
 					</select>
 				</div>
-				<?php if ( 'credit' === $vm_name ) : ?>
-					<label class="vm-calc__check">
-						<input type="checkbox" name="events" value="yes">
-						<span><?php echo esc_html( $vm_calc['events_label'] ); ?></span>
-					</label>
-				<?php endif; ?>
 			</div>
 		<?php endforeach; ?>
 	</form>
@@ -93,7 +88,7 @@ $vm_check = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" 
 					<h3 class="vm-calc__title"><?php echo esc_html( $vm_program['name'] ); ?></h3>
 					<span class="vm-calc__badge"><?php echo $vm_check; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>Fits</span>
 				</div>
-				<p class="vm-calc__note" hidden></p>
+				<div class="vm-calc__note" hidden></div>
 				<?php if ( '' !== $vm_program['description'] ) : ?>
 					<p class="vm-calc__desc"><?php echo esc_html( $vm_program['description'] ); ?></p>
 				<?php endif; ?>

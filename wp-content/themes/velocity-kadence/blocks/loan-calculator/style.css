@@ -69,6 +69,7 @@
 	font-family: inherit;
 	font-size: 14px;
 	line-height: 1.1;
+	text-overflow: ellipsis;
 	cursor: pointer;
 	-webkit-appearance: none;
 	appearance: none;
@@ -78,23 +79,6 @@
 	border-color: var(--global-palette5);
 	outline: 2px solid var(--global-palette5);
 	outline-offset: 1px;
-}
-
-.vm-calc .vm-calc__check {
-	display: flex;
-	gap: 8px;
-	align-items: flex-start;
-	font-size: 14px;
-	line-height: 1.3;
-	cursor: pointer;
-}
-
-.vm-calc .vm-calc__check input {
-	flex: none;
-	width: 16px;
-	height: 16px;
-	margin: 1px 0 0;
-	accent-color: var(--global-palette1);
 }
 
 /* Result. */
@@ -154,8 +138,11 @@
 	line-height: 1.47;
 }
 
-/* The message of a result: why this program, or what is still to confirm. */
+/* The message of a result: why this program, and what is still to confirm. */
 .vm-calc .vm-calc__note {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
 	margin: 16px 0 0;
 	padding: 10px 12px;
 	border-left: 3px solid var(--global-palette1);
@@ -168,6 +155,10 @@
 
 .vm-calc .vm-calc__note[hidden] {
 	display: none;
+}
+
+.vm-calc .vm-calc__note p {
+	margin: 0;
 }
 
 .vm-calc .vm-calc__specs {

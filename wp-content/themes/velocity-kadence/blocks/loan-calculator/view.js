@@ -2,8 +2,8 @@
  * Loan scenario calculator: picks the result card each time an answer changes.
  *
  * The results come from config.php, printed by render.php in data-rules.
- * This file holds no copy and no thresholds: it reads the rows in order and
- * takes the first one that matches. See the comment at the top of config.php.
+ * This file holds no copy and no thresholds: it takes the first result that
+ * matches, then adds every note that matches. See the top of config.php.
  */
 ( function () {
 	'use strict';
@@ -14,8 +14,6 @@
 		Array.prototype.forEach.call( form.querySelectorAll( 'select' ), function ( select ) {
 			values[ select.name ] = select.value;
 		} );
-
-		values.events = form.querySelector( 'input[name="events"]' ).checked ? 'yes' : 'no';
 
 		return values;
 	}
@@ -30,24 +28,55 @@
 		return true;
 	}
 
-	// The first row that matches these answers: its program and its message.
+	// The program for these answers, and the sentences shown with it.
 	function evaluate( config, v ) {
-		for ( var i = 0; i < config.results.length; i++ ) {
+		var result = { program: 'none', message: [] };
+		var i;
+
+		for ( i = 0; i < config.results.length; i++ ) {
 			if ( matches( config.results[ i ].when, v ) ) {
-				return {
-					program: config.results[ i ].program,
-					message: config.results[ i ].message || '',
-				};
+				result.program = config.results[ i ].program;
+				result.message = ( config.results[ i ].message || [] ).slice();
+				break;
 			}
 		}
 
-		return { program: 'none', message: '' };
+		// Notes can depend on the program just chosen.
+		var answers = { program: result.program };
+
+		for ( var field in v ) {
+			if ( Object.prototype.hasOwnProperty.call( v, field ) ) {
+				answers[ field ] = v[ field ];
+			}
+		}
+
+		for ( i = 0; i < config.notes.length; i++ ) {
+			if ( matches( config.notes[ i ].when, answers ) ) {
+				result.message.push( config.notes[ i ].text );
+			}
+		}
+
+		return result;
+	}
+
+	// One paragraph per sentence of the message.
+	function fill( box, lines ) {
+		while ( box.firstChild ) {
+			box.removeChild( box.firstChild );
+		}
+
+		lines.forEach( function ( line ) {
+			var p = document.createElement( 'p' );
+
+			p.textContent = line;
+			box.appendChild( p );
+		} );
 	}
 
 	// "announce" is false when nobody asked: screen readers stay quiet then.
 	function show( root, config, result, announce ) {
 		var fits = result.program !== 'none';
-		var message = result.message || ( fits ? '' : config.noFit );
+		var lines = result.message.length || fits ? result.message : [ config.noFit ];
 
 		Array.prototype.forEach.call( root.querySelectorAll( '.vm-calc__card' ), function ( card ) {
 			var chosen = card.getAttribute( 'data-program' ) === result.program;
@@ -56,13 +85,13 @@
 			card.hidden = ! chosen;
 
 			if ( note ) {
-				note.textContent = chosen ? message : '';
-				note.hidden = ! chosen || ! message;
+				fill( note, chosen ? lines : [] );
+				note.hidden = ! chosen || ! lines.length;
 			}
 		} );
 
 		if ( ! fits ) {
-			root.querySelector( '.vm-calc__reason' ).textContent = message;
+			root.querySelector( '.vm-calc__reason' ).textContent = lines.join( ' ' );
 		}
 
 		if ( ! announce ) {
@@ -70,8 +99,8 @@
 		}
 
 		root.querySelector( '.vm-calc__status' ).textContent = fits
-			? 'Result: ' + config.programs[ result.program ].name + '. ' + message
-			: 'Result: no program fits. ' + message;
+			? 'Result: ' + config.programs[ result.program ].name + '. ' + lines.join( ' ' )
+			: 'Result: no program fits. ' + lines.join( ' ' );
 	}
 
 	function init( root ) {
