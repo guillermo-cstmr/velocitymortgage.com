@@ -1,0 +1,104 @@
+<?php
+/**
+ * Plugin Name: Velocity Forms API
+ * Description: Sends the entries of the site's Gravity Forms to Velocity's API from the server. The endpoints are set in Settings → Velocity Forms API and are stored encrypted.
+ * Version:     1.0.0
+ * Author:      Velocity Mortgage
+ * Requires at least: 6.2
+ * Requires PHP: 7.4
+ *
+ * How it is organized:
+ *
+ * - This file: the list of connections (which form goes to the API and
+ *   which field goes to which name).
+ * - inc/vault.php: keeps each endpoint encrypted in the database.
+ * - inc/settings.php: the screen Settings → Velocity Forms API.
+ * - inc/attribution.php: the UTM values of the visit, kept with the entry.
+ * - inc/sender.php: the request to the API, its result, and "Send again".
+ *
+ * An entry is always saved in WordPress first. If the API rejects it or
+ * does not answer, the visitor still sees the thank-you page and the entry
+ * gets a note with the reason.
+ *
+ * See docs/forms-api.md.
+ *
+ * @package Velocity_Forms_API
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+define( 'VFA_VERSION', '1.0.0' );
+define( 'VFA_PATH', plugin_dir_path( __FILE__ ) );
+
+/**
+ * The connections: one per form that goes to Velocity's API.
+ *
+ * To connect another form, add an entry here. Nothing else changes: the
+ * settings screen shows a new endpoint box and the entries are sent.
+ *
+ * - label:       name shown on the settings screen.
+ * - form_title:  title of the Gravity Form. Forms are found by title
+ *                because their numbers differ between environments.
+ * - fields:      name in the API => number of the form field. To convert
+ *                a value, use array( 'field' => 6, 'as' => 'phone' ).
+ *                Conversions: "phone" (555-555-5555) and "state" (CA).
+ * - optional:    names left out of the request when they are empty.
+ * - attribution: true to send utm_source, utm_medium, utm_campaign,
+ *                utm_content, utm_term and source_url.
+ *
+ * @return array
+ */
+function vfa_connections() {
+	$connections = array(
+		// Field names given by Velocity's developers, December 2026.
+		'partner' => array(
+			'label'       => 'Become a Partner',
+			'form_title'  => 'Become a Partner',
+			'fields'      => array(
+				'first_name' => 1,
+				'last_name'  => 2,
+				'email'      => 3,
+				'state'      => array(
+					'field' => 4,
+					'as'    => 'state',
+				),
+				'company'    => 5,
+				'phone'      => array(
+					'field' => 6,
+					'as'    => 'phone',
+				),
+				'ae_name'    => 7,
+			),
+			'optional'    => array( 'ae_name' ),
+			'attribution' => true,
+		),
+	);
+
+	return apply_filters( 'vfa_connections', $connections );
+}
+
+/**
+ * Connection of a form, if it has one.
+ *
+ * @param array $form Gravity Form.
+ * @return string Connection key, or '' when the form is not connected.
+ */
+function vfa_connection_for_form( $form ) {
+	$title = isset( $form['title'] ) ? $form['title'] : '';
+
+	foreach ( vfa_connections() as $key => $connection ) {
+		if ( $connection['form_title'] === $title ) {
+			return $key;
+		}
+	}
+
+	return '';
+}
+
+require_once VFA_PATH . 'inc/vault.php';
+require_once VFA_PATH . 'inc/attribution.php';
+require_once VFA_PATH . 'inc/sender.php';
+
+if ( is_admin() ) {
+	require_once VFA_PATH . 'inc/settings.php';
+}

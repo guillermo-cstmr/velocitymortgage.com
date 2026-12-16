@@ -1,0 +1,101 @@
+# Forms and Velocity's API
+
+The plugin **Velocity Forms API** (`wp-content/plugins/velocity-forms-api/`) sends the entries of some forms to Velocity's own API. Velocity's API decides what happens next (who gets the lead, what is created in its systems). The site only delivers the entry.
+
+| Form | Sent to the API | Notes |
+|---|---|---|
+| Become a Partner | Yes, by this plugin | Endpoint `BrokerPartnerRegistration` |
+| Newsletter | Not yet | Velocity is building its endpoint. Sign-ups stay in WordPress |
+| Contact | Not yet | Waiting for Velocity to say whether it goes to the API |
+| Broker Toolkit unlock | Yes, but not by this plugin | It uses the Webhooks add-on of Gravity Forms. See [database-and-content.md](database-and-content.md), "Broker Toolkit" |
+
+## How an entry travels
+
+1. The visitor sends the form. Gravity Forms checks it and saves the entry in WordPress.
+2. The plugin sends the entry to the endpoint, from the server, as JSON.
+3. The visitor sees the thank-you page, whatever the API answered.
+4. The result is kept with the entry: the column "Velocity API" in the list of entries says `sent`, `failed` or `not set`, and a note on the entry gives the answer of the API when it failed.
+
+An entry is never lost because of the API. One that failed can be sent again from its own screen, box "Velocity API", button "Send again".
+
+What the spam filter catches is saved as spam and not sent.
+
+## Setting an endpoint
+
+Settings > Velocity Forms API, for administrators only. Each connected form has a box. Paste the full URL that Velocity gives, with its key, and save.
+
+- The endpoint is a secret, because the key is part of the URL. Do not put it in the code, in a page, in a ticket or in an email.
+- After saving, the screen never shows it again. It says where it points and its last four characters, so one endpoint can be told from another.
+- To change it, paste the new one. To stop sending, tick "Remove the saved endpoint".
+- A form with no endpoint keeps working: its entries stay in WordPress and are marked `not set`.
+
+Each environment has its own endpoint. Staging uses Velocity's test endpoint (UAT) and production uses the production one. Local has none, so it sends nothing.
+
+### How the endpoint is stored
+
+Encrypted, in the option `vfa_endpoints` of the database. The encryption key is made from the site's WordPress salts, which are in `wp-config.php` and not in the database. So:
+
+- A database export or backup does not show the endpoint.
+- A database copied to another environment cannot be read there. The screen says "Needs attention" and nothing is sent until the endpoint is pasted again. This keeps staging from posting to production's endpoint after a database copy.
+- If the salts of a site change, the same happens: paste the endpoint again.
+
+This does not protect against someone who can already run code on the server, because the salts are on the same server.
+
+## What is sent for Become a Partner
+
+| Name in the API | From | Notes |
+|---|---|---|
+| `first_name`, `last_name`, `email`, `company` | The fields of the form | |
+| `state` | State | The form shows the full name. The API gets the two-letter code ("CA") |
+| `phone` | Phone | Sent as `555-555-5555` |
+| `ae_name` | Your Velocity AE's Name | Left out when empty |
+| `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | The visit | Each one is left out when empty. See "Attribution" |
+| `source_url` | The page the form was sent from | |
+
+The API answers 200 to a good entry and 400, with a short reason, to one it rejects. Velocity's API does not check reCAPTCHA: the site's own spam filter is the gate.
+
+The consent checkbox is kept with the entry in WordPress and is not sent.
+
+## Attribution
+
+The UTM values usually arrive on the first page of a visit, not on the page of the form. A small script on every page keeps them for the browser session, and writes them in hidden inputs that the plugin adds to each connected form. On submission they are saved with the entry, and they can be added as columns in the list of entries.
+
+They are read in the browser because the page cache serves the same HTML to every visitor. The forms need no extra fields for this.
+
+## Connecting another form
+
+In `velocity-forms-api.php`, the function `vfa_connections()` lists the connected forms. To add one, add an entry with:
+
+- `label`: the name on the settings screen.
+- `form_title`: the title of the Gravity Form. Forms are found by title, because their numbers differ between environments.
+- `fields`: the name in the API and the number of the form field it comes from. A value is converted with `'as' => 'phone'` or `'as' => 'state'`.
+- `optional`: the names left out when empty.
+- `attribution`: `true` to send the UTM values and `source_url`.
+
+The settings screen then shows a box for its endpoint. Nothing else changes.
+
+The field numbers of Become a Partner are the ones `wp velocity seed-partner` creates. If a field of that form is deleted and added again it gets a new number, and the list must be updated.
+
+## The files
+
+| File | What it does |
+|---|---|
+| `velocity-forms-api.php` | The list of connections |
+| `inc/vault.php` | Stores each endpoint encrypted |
+| `inc/settings.php` | The settings screen |
+| `inc/attribution.php` | The UTM values of the visit |
+| `inc/sender.php` | The request, its result and "Send again" |
+
+## On a new environment
+
+1. Activate the plugin "Velocity Forms API".
+2. Paste the endpoint of each form in Settings > Velocity Forms API.
+3. Send a test entry and check that its column "Velocity API" says `sent`.
+
+## What is still open
+
+- **Production.** Velocity sends the production endpoint through a secure channel before the launch.
+- **reCAPTCHA.** The site verifies it before an entry is saved. The keys are created for the staging and production domains, with Velocity as an owner.
+- **The states.** Velocity wants the same list as its current registration form. Until it is confirmed the form has the fifty states and the District of Columbia.
+- **Consent.** Whether the API should also receive it.
+- **Newsletter and Contact.** See the table at the top.

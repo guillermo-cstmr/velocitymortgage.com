@@ -23,6 +23,7 @@ wp-content/themes/*
 # Plugins: custom plugins only
 wp-content/plugins/*
 !wp-content/plugins/velocity-insights/
+!wp-content/plugins/velocity-forms-api/
 
 # Must-use plugins: Velocity functionality (CPTs, fields, tracking)
 wp-content/mu-plugins/*
