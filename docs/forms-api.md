@@ -62,12 +62,11 @@ This does not protect against someone who can already run code on the server, be
 | `state` | State | The form shows the full name. The API gets the two-letter code ("CA") |
 | `phone` | Phone | Sent as `555-555-5555` |
 | `ae_name` | Your Velocity AE's Name | Left out when empty |
+| `consent` | The consent checkbox | `true` or `false`. The checkbox is required, so it is `true` |
 | `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | The visit | Each one is left out when empty. See "Attribution" |
 | `source_url` | The page the form was sent from | |
 
 The API answers 200 to a good entry and 400, with a short reason, to one it rejects. Velocity's API does not check reCAPTCHA: the site's own spam filter is the gate.
-
-The consent checkbox is kept with the entry in WordPress and is not sent.
 
 ## Attribution
 
@@ -81,7 +80,7 @@ In `velocity-forms-api.php`, the function `vfa_connections()` lists the connecte
 
 - `label`: the name on the settings screen.
 - `form_title`: the title of the Gravity Form. Forms are found by title, because their numbers differ between environments.
-- `fields`: the name in the API and the number of the form field it comes from. A value is converted with `'as' => 'phone'` or `'as' => 'state'`.
+- `fields`: the name in the API and the number of the form field it comes from. A value is converted with `'as' => 'phone'`, `'as' => 'state'` or, for a checkbox, `'as' => 'bool'`.
 - `optional`: the names left out when empty.
 - `attribution`: `true` to send the UTM values and `source_url`.
 
@@ -110,5 +109,4 @@ The field numbers of Become a Partner are the ones `wp velocity seed-partner` cr
 - **Production.** Velocity sends the production endpoint through a secure channel before the launch.
 - **reCAPTCHA.** The site verifies it before an entry is saved. The keys are created for the staging and production domains, with Velocity as an owner.
 - **The states.** Velocity wants the same list as its current registration form. Until it is confirmed the form has the fifty states and the District of Columbia.
-- **Consent.** Whether the API should also receive it.
 - **Newsletter and Contact.** See the table at the top.

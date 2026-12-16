@@ -94,6 +94,10 @@ function vfa_payload( $entry, $key ) {
 			$value = vfa_phone( $value );
 		} elseif ( 'state' === $as ) {
 			$value = vfa_state_code( $value );
+		} elseif ( 'bool' === $as ) {
+			// A ticked checkbox is saved with a value, an empty one with none.
+			$payload[ $name ] = '' !== $value && '0' !== $value;
+			continue;
 		}
 
 		if ( '' === $value && in_array( $name, $optional, true ) ) {

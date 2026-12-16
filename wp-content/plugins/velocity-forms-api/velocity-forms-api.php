@@ -43,7 +43,9 @@ define( 'VFA_PATH', plugin_dir_path( __FILE__ ) );
  *                because their numbers differ between environments.
  * - fields:      name in the API => number of the form field. To convert
  *                a value, use array( 'field' => 6, 'as' => 'phone' ).
- *                Conversions: "phone" (555-555-5555) and "state" (CA).
+ *                Conversions: "phone" (555-555-5555), "state" (CA) and
+ *                "bool" (true or false, for a checkbox: use the number of
+ *                its input, like '8.1').
  * - optional:    names left out of the request when they are empty.
  * - attribution: true to send utm_source, utm_medium, utm_campaign,
  *                utm_content, utm_term and source_url.
@@ -70,6 +72,11 @@ function vfa_connections() {
 					'as'    => 'phone',
 				),
 				'ae_name'    => 7,
+				// The consent checkbox. It is required, so it is true.
+				'consent'    => array(
+					'field' => '8.1',
+					'as'    => 'bool',
+				),
 			),
 			'optional'    => array( 'ae_name' ),
 			'attribution' => true,
