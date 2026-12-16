@@ -10,6 +10,7 @@ This repository does **not** contain WordPress. It tracks only the code we write
 |---|---|
 | `wp-content/mu-plugins/velocity.php` and `wp-content/mu-plugins/velocity/` | Must-use plugin: custom post types, CMB2 fields, tracking scripts |
 | `wp-content/plugins/velocity-insights/` | Insights article section |
+| `wp-content/plugins/velocity-forms-api/` | Sends form entries to Velocity's API |
 | `wp-content/themes/kadence-child/` | Old child theme, kept until the rebuild replaces it |
 | `wp-content/themes/velocity-kadence/` | New child theme for the rebuild |
 | `.github/workflows/` | Deploy automation |
@@ -85,4 +86,5 @@ Open:
 - [CONTRIBUTING.md](CONTRIBUTING.md): branches, commit messages, coding standards, where each kind of code belongs.
 - [docs/deployment.md](docs/deployment.md): how the deploy works, how to verify it, how to roll back.
 - [docs/database-and-content.md](docs/database-and-content.md): how the database moves, how to move content between environments, how Kadence stores its settings.
+- [docs/forms-api.md](docs/forms-api.md): which forms go to Velocity's API, how an endpoint is set and stored, and how to connect another form.
 - [docs/components.md](docs/components.md): how pages are built. The block settings behind each piece of the home page, the few CSS classes, the block styles, the animations, the hero video and the sticky header, with where to find each setting in the editor.

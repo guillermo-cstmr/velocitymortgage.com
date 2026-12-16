@@ -237,6 +237,8 @@ The card, the heading and the spacing around a form are normal blocks, edited in
 
 A one-line form (`vm-form-inline`, the newsletter) sent with a mistake shows the message under its field, in the color of the text around it, and keeps the summary box Gravity Forms prints above the form for screen readers only. The look of every Gravity Form is in the theme's `style.css`, "Forms": fields, labels, checkbox, errors and the submit button, which follows the primary button and gets its arrow from `inc/forms.php`. A form with the CSS class `vm-form-inline`, set in its Gravity Forms settings, puts the field and the button on one line.
 
+The forms that go to Velocity's API, and how, are in [forms-api.md](forms-api.md).
+
 `wp velocity seed-forms` prepares both forms on a new environment. See [database-and-content.md](database-and-content.md), "Theme commands".
 
 ## Offices map
@@ -499,10 +501,10 @@ The form is the Shortcode block `[vm_form name="partner"]`: the Gravity Form "Be
 
 ### What is still open
 
-- **Velocity's API.** The form saves each registration as an entry and emails the site's admin address. It sends nothing to Velocity yet. It will post to an endpoint of Velocity's own API, not to Salesforce directly. Once Velocity's IT team gives the address of the webhook, its key and the name of each field, the webhook is added in Forms > Become a Partner > Settings > Webhooks, like the one of the Broker Toolkit form.
-- **reCAPTCHA.** The design shows one and Velocity wants it. Its IT team sends the keys for the domain. Until then the site has no reCAPTCHA keys (Forms > Settings > reCAPTCHA), so the form has no reCAPTCHA field, and Gravity Forms' honeypot stands in. With the keys in place, add the field in the form.
-- **The states.** The list has the fifty states and the District of Columbia. Velocity's IT team sends the states it lends in and how the API expects them, "CA" or "California".
-- **Who gets the email.** The notification goes to the site's admin address, like the one of the Broker Toolkit form. Velocity's IT team sends the address it should go to.
+- **Velocity's API.** The form saves each registration as an entry, emails the site's admin address and sends it to Velocity's API through the plugin Velocity Forms API. See [forms-api.md](forms-api.md). Staging uses Velocity's test endpoint. The production endpoint comes before the launch.
+- **reCAPTCHA.** The design shows one and Velocity wants it. Velocity's API does not check it, so the site does, before an entry is saved. The keys are created for the staging and production domains, with Velocity as an owner. Until then the site has no reCAPTCHA keys (Forms > Settings > reCAPTCHA), so the form has no reCAPTCHA field, and Gravity Forms' honeypot stands in.
+- **The states.** The list has the fifty states and the District of Columbia, shown by name. The API gets the two-letter code. Velocity wants the same states as its current registration form, and that list is still to be confirmed.
+- **Who gets the email.** The notification goes to the site's admin address. Velocity's API routes each registration to the right person on its side, so this email is only a copy for the site.
 - **The second benefit** reads as in the approved copy, "Getting answers the same day you ask a question lets you close deals quickly." The design has another line there.
 
 ## The Featured Deals page
