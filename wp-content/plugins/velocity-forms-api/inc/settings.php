@@ -6,6 +6,8 @@
  * saved endpoint is never shown again: the screen says where it points and
  * how it ends, so it can be told apart, and a new one can be pasted over it.
  *
+ * It also has the addresses that get an email when an entry cannot be sent.
+ *
  * Only administrators see this screen.
  *
  * @package Velocity_Forms_API
@@ -79,6 +81,13 @@ function vfa_settings_page() {
 						</td>
 					</tr>
 				<?php endforeach; ?>
+				<tr>
+					<th scope="row"><label for="vfa-alert-email">Alert email</label></th>
+					<td>
+						<input type="text" class="regular-text" id="vfa-alert-email" name="vfa_alert_email" value="<?php echo esc_attr( implode( ', ', vfa_alert_addresses() ) ); ?>" autocomplete="off" spellcheck="false">
+						<p class="description">Gets an email when an entry cannot be sent to the API, with the reason and a link to the entry. Several addresses are separated with commas. Leave it empty to send no alert.</p>
+					</td>
+				</tr>
 			</table>
 			<?php submit_button( 'Save' ); ?>
 		</form>
@@ -127,6 +136,25 @@ function vfa_settings_save() {
 	}
 
 	unset( $urls, $url );
+
+	if ( isset( $_POST['vfa_alert_email'] ) ) {
+		$typed = array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['vfa_alert_email'] ) ) ) ) );
+		$good  = array_values( array_unique( array_filter( array_map( 'sanitize_email', $typed ), 'is_email' ) ) );
+		$was   = vfa_alert_addresses();
+
+		if ( count( $good ) !== count( $typed ) ) {
+			$notice[] = array(
+				'type' => 'error',
+				'text' => 'Alert email: one of the addresses is not valid, so the addresses were not changed.',
+			);
+		} elseif ( $good !== $was ) {
+			update_option( 'vfa_alert_email', implode( ', ', $good ), false );
+			$notice[] = array(
+				'type' => 'success',
+				'text' => $good ? 'Alert email saved.' : 'Alert email removed: no alert is sent.',
+			);
+		}
+	}
 
 	if ( $notice ) {
 		set_transient( 'vfa_notice_' . get_current_user_id(), $notice, 60 );

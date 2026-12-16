@@ -15,10 +15,23 @@ The plugin **Velocity Forms API** (`wp-content/plugins/velocity-forms-api/`) sen
 2. The plugin sends the entry to the endpoint, from the server, as JSON.
 3. The visitor sees the thank-you page, whatever the API answered.
 4. The result is kept with the entry: the column "Velocity API" in the list of entries says `sent`, `failed` or `not set`, and a note on the entry gives the answer of the API when it failed.
+5. If it failed, an alert email goes out. See "When the API rejects an entry".
 
 An entry is never lost because of the API. One that failed can be sent again from its own screen, box "Velocity API", button "Send again".
 
 What the spam filter catches is saved as spam and not sent.
+
+## When the API rejects an entry
+
+The visitor is not told: the entry is saved, and there is nothing the visitor can do about it. Instead:
+
+- The entry is marked `failed` and gets a note with the reason.
+- An email goes to the addresses in Settings > Velocity Forms API, "Alert email". It has the reason and a link to the entry, and none of the visitor's data. Several addresses are separated with commas. With the box empty, no alert is sent.
+- Once the cause is fixed, open the entry and press "Send again".
+
+This covers an entry the API rejects (a 400), an API that does not answer within 10 seconds, and an endpoint that cannot be read on this site.
+
+A registration from someone Velocity already has is not meant to be an error: Velocity's API is to accept it and update its record. While it still answers 400 to those, they arrive as alerts.
 
 ## Setting an endpoint
 
@@ -84,12 +97,12 @@ The field numbers of Become a Partner are the ones `wp velocity seed-partner` cr
 | `inc/vault.php` | Stores each endpoint encrypted |
 | `inc/settings.php` | The settings screen |
 | `inc/attribution.php` | The UTM values of the visit |
-| `inc/sender.php` | The request, its result and "Send again" |
+| `inc/sender.php` | The request, its result, the alert email and "Send again" |
 
 ## On a new environment
 
 1. Activate the plugin "Velocity Forms API".
-2. Paste the endpoint of each form in Settings > Velocity Forms API.
+2. Paste the endpoint of each form in Settings > Velocity Forms API, and set the alert email.
 3. Send a test entry and check that its column "Velocity API" says `sent`.
 
 ## What is still open
