@@ -9,6 +9,10 @@
  * - "Velocity API" (entry meta vfa_status): sent, failed or not set.
  * - a note on the entry with the answer of the API when it fails.
  *
+ * When an entry cannot be sent, an email goes to the addresses set in
+ * Settings > Velocity Forms API, "Alert email", with the reason and a link
+ * to the entry. It carries none of the visitor's data.
+ *
  * A failed entry can be sent again from its screen, box "Velocity API".
  *
  * @package Velocity_Forms_API
@@ -90,6 +94,10 @@ function vfa_payload( $entry, $key ) {
 			$value = vfa_phone( $value );
 		} elseif ( 'state' === $as ) {
 			$value = vfa_state_code( $value );
+		} elseif ( 'bool' === $as ) {
+			// A ticked checkbox is saved with a value, an empty one with none.
+			$payload[ $name ] = '' !== $value && '0' !== $value;
+			continue;
 		}
 
 		if ( '' === $value && in_array( $name, $optional, true ) ) {
@@ -140,6 +148,7 @@ function vfa_send( $entry, $form, $key ) {
 
 		if ( ! $not_set ) {
 			GFAPI::add_note( $entry['id'], 0, 'Velocity Forms API', 'Not sent to Velocity’s API. ' . $url->get_error_message(), 'vfa', 'error' );
+			vfa_alert( $entry, $form, $key, $url->get_error_message() );
 		}
 
 		return $not_set ? 'not_set' : 'failed';
@@ -175,19 +184,75 @@ function vfa_send( $entry, $form, $key ) {
 		return 'sent';
 	}
 
+	$problem = $code
+		? sprintf( 'Velocity’s API rejected this entry (answer %1$d)%2$s', $code, '' !== $reason ? ': ' . $reason : '.' )
+		: 'Velocity’s API could not be reached' . ( '' !== $reason ? ': ' . $reason : '.' );
+
 	gform_update_meta( $entry['id'], 'vfa_status', 'failed', $form['id'] );
-	GFAPI::add_note(
-		$entry['id'],
-		0,
-		'Velocity Forms API',
-		$code
-			? sprintf( 'Velocity’s API rejected this entry (answer %1$d)%2$s', $code, '' !== $reason ? ': ' . $reason : '.' )
-			: 'Velocity’s API could not be reached' . ( '' !== $reason ? ': ' . $reason : '.' ),
-		'vfa',
-		'error'
-	);
+	GFAPI::add_note( $entry['id'], 0, 'Velocity Forms API', $problem, 'vfa', 'error' );
+	vfa_alert( $entry, $form, $key, $problem );
 
 	return 'failed';
+}
+
+/**
+ * The addresses that get the alert email.
+ *
+ * @return string[] Valid addresses. Empty when none is set.
+ */
+function vfa_alert_addresses() {
+	$addresses = array();
+
+	foreach ( explode( ',', (string) get_option( 'vfa_alert_email', '' ) ) as $address ) {
+		$address = sanitize_email( trim( $address ) );
+
+		if ( $address && is_email( $address ) ) {
+			$addresses[] = $address;
+		}
+	}
+
+	return array_values( array_unique( $addresses ) );
+}
+
+/**
+ * Emails an alert about an entry that was not sent.
+ *
+ * The email has the reason and a link to the entry. It has none of the
+ * visitor's data: that stays in WordPress.
+ *
+ * @param array  $entry   Entry.
+ * @param array  $form    Gravity Form.
+ * @param string $key     Connection key.
+ * @param string $problem What went wrong, already safe to show.
+ * @return bool Whether an email was handed to the mail server.
+ */
+function vfa_alert( $entry, $form, $key, $problem ) {
+	$addresses = vfa_alert_addresses();
+
+	if ( ! $addresses ) {
+		return false;
+	}
+
+	$connections = vfa_connections();
+	$label       = isset( $connections[ $key ]['label'] ) ? $connections[ $key ]['label'] : $form['title'];
+	$site        = wp_parse_url( home_url(), PHP_URL_HOST );
+	$link        = admin_url( 'admin.php?page=gf_entries&view=entry&id=' . (int) $form['id'] . '&lid=' . (int) $entry['id'] );
+
+	$lines = array(
+		sprintf( 'A “%1$s” entry on %2$s was not sent to Velocity’s API.', $label, $site ),
+		'',
+		'Reason: ' . $problem,
+		'',
+		sprintf( 'Entry: #%1$d, %2$s', $entry['id'], get_date_from_gmt( $entry['date_created'], 'F j, Y, g:i a' ) ),
+		'The entry is saved in WordPress. Open it to see it and to send it again:',
+		$link,
+	);
+
+	return (bool) wp_mail(
+		$addresses,
+		sprintf( '[%1$s] %2$s entry #%3$d was not sent to the API', $site, $label, $entry['id'] ),
+		implode( "\n", $lines )
+	);
 }
 
 /**

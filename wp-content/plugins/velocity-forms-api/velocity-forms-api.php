@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Velocity Forms API
  * Description: Sends the entries of the site's Gravity Forms to Velocity's API from the server. The endpoints are set in Settings → Velocity Forms API and are stored encrypted.
- * Version:     1.0.0
+ * Version:     1.1.0
  * Author:      Velocity Mortgage
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -14,11 +14,13 @@
  * - inc/vault.php: keeps each endpoint encrypted in the database.
  * - inc/settings.php: the screen Settings → Velocity Forms API.
  * - inc/attribution.php: the UTM values of the visit, kept with the entry.
- * - inc/sender.php: the request to the API, its result, and "Send again".
+ * - inc/sender.php: the request to the API, its result, the alert email
+ *   when it fails, and "Send again".
  *
  * An entry is always saved in WordPress first. If the API rejects it or
- * does not answer, the visitor still sees the thank-you page and the entry
- * gets a note with the reason.
+ * does not answer, the visitor still sees the thank-you page, the entry
+ * gets a note with the reason, and an alert email goes to the addresses set
+ * on the settings screen.
  *
  * See docs/forms-api.md.
  *
@@ -27,7 +29,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VFA_VERSION', '1.0.0' );
+define( 'VFA_VERSION', '1.1.0' );
 define( 'VFA_PATH', plugin_dir_path( __FILE__ ) );
 
 /**
@@ -41,7 +43,9 @@ define( 'VFA_PATH', plugin_dir_path( __FILE__ ) );
  *                because their numbers differ between environments.
  * - fields:      name in the API => number of the form field. To convert
  *                a value, use array( 'field' => 6, 'as' => 'phone' ).
- *                Conversions: "phone" (555-555-5555) and "state" (CA).
+ *                Conversions: "phone" (555-555-5555), "state" (CA) and
+ *                "bool" (true or false, for a checkbox: use the number of
+ *                its input, like '8.1').
  * - optional:    names left out of the request when they are empty.
  * - attribution: true to send utm_source, utm_medium, utm_campaign,
  *                utm_content, utm_term and source_url.
@@ -68,6 +72,11 @@ function vfa_connections() {
 					'as'    => 'phone',
 				),
 				'ae_name'    => 7,
+				// The consent checkbox. It is required, so it is true.
+				'consent'    => array(
+					'field' => '8.1',
+					'as'    => 'bool',
+				),
 			),
 			'optional'    => array( 'ae_name' ),
 			'attribution' => true,

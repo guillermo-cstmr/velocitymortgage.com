@@ -15,10 +15,23 @@ The plugin **Velocity Forms API** (`wp-content/plugins/velocity-forms-api/`) sen
 2. The plugin sends the entry to the endpoint, from the server, as JSON.
 3. The visitor sees the thank-you page, whatever the API answered.
 4. The result is kept with the entry: the column "Velocity API" in the list of entries says `sent`, `failed` or `not set`, and a note on the entry gives the answer of the API when it failed.
+5. If it failed, an alert email goes out. See "When the API rejects an entry".
 
 An entry is never lost because of the API. One that failed can be sent again from its own screen, box "Velocity API", button "Send again".
 
 What the spam filter catches is saved as spam and not sent.
+
+## When the API rejects an entry
+
+The visitor is not told: the entry is saved, and there is nothing the visitor can do about it. Instead:
+
+- The entry is marked `failed` and gets a note with the reason.
+- An email goes to the addresses in Settings > Velocity Forms API, "Alert email". It has the reason and a link to the entry, and none of the visitor's data. Several addresses are separated with commas. With the box empty, no alert is sent.
+- Once the cause is fixed, open the entry and press "Send again".
+
+This covers an entry the API rejects (a 400), an API that does not answer within 10 seconds, and an endpoint that cannot be read on this site.
+
+A registration from someone Velocity already has is not meant to be an error: Velocity's API is to accept it and update its record. While it still answers 400 to those, they arrive as alerts.
 
 ## Setting an endpoint
 
@@ -49,12 +62,11 @@ This does not protect against someone who can already run code on the server, be
 | `state` | State | The form shows the full name. The API gets the two-letter code ("CA") |
 | `phone` | Phone | Sent as `555-555-5555` |
 | `ae_name` | Your Velocity AE's Name | Left out when empty |
+| `consent` | The consent checkbox | `true` or `false`. The checkbox is required, so it is `true` |
 | `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | The visit | Each one is left out when empty. See "Attribution" |
 | `source_url` | The page the form was sent from | |
 
 The API answers 200 to a good entry and 400, with a short reason, to one it rejects. Velocity's API does not check reCAPTCHA: the site's own spam filter is the gate.
-
-The consent checkbox is kept with the entry in WordPress and is not sent.
 
 ## Attribution
 
@@ -68,7 +80,7 @@ In `velocity-forms-api.php`, the function `vfa_connections()` lists the connecte
 
 - `label`: the name on the settings screen.
 - `form_title`: the title of the Gravity Form. Forms are found by title, because their numbers differ between environments.
-- `fields`: the name in the API and the number of the form field it comes from. A value is converted with `'as' => 'phone'` or `'as' => 'state'`.
+- `fields`: the name in the API and the number of the form field it comes from. A value is converted with `'as' => 'phone'`, `'as' => 'state'` or, for a checkbox, `'as' => 'bool'`.
 - `optional`: the names left out when empty.
 - `attribution`: `true` to send the UTM values and `source_url`.
 
@@ -84,12 +96,12 @@ The field numbers of Become a Partner are the ones `wp velocity seed-partner` cr
 | `inc/vault.php` | Stores each endpoint encrypted |
 | `inc/settings.php` | The settings screen |
 | `inc/attribution.php` | The UTM values of the visit |
-| `inc/sender.php` | The request, its result and "Send again" |
+| `inc/sender.php` | The request, its result, the alert email and "Send again" |
 
 ## On a new environment
 
 1. Activate the plugin "Velocity Forms API".
-2. Paste the endpoint of each form in Settings > Velocity Forms API.
+2. Paste the endpoint of each form in Settings > Velocity Forms API, and set the alert email.
 3. Send a test entry and check that its column "Velocity API" says `sent`.
 
 ## What is still open
@@ -97,5 +109,4 @@ The field numbers of Become a Partner are the ones `wp velocity seed-partner` cr
 - **Production.** Velocity sends the production endpoint through a secure channel before the launch.
 - **reCAPTCHA.** The site verifies it before an entry is saved. The keys are created for the staging and production domains, with Velocity as an owner.
 - **The states.** Velocity wants the same list as its current registration form. Until it is confirmed the form has the fifty states and the District of Columbia.
-- **Consent.** Whether the API should also receive it.
 - **Newsletter and Contact.** See the table at the top.
