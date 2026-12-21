@@ -6,7 +6,7 @@ The plugin **Velocity Forms API** (`wp-content/plugins/velocity-forms-api/`) sen
 |---|---|---|
 | Become a Partner | Yes, by this plugin | Endpoint `BrokerPartnerRegistration` |
 | Newsletter | Not yet | Velocity is building its endpoint. Sign-ups stay in WordPress |
-| Contact | Not yet | Waiting for Velocity to say whether it goes to the API |
+| Contact | Yes, by this plugin | Endpoint `ContactUsFormSubmission`. Velocity's API emails it to Velocity and creates no lead |
 | Broker Toolkit unlock | Yes, but not by this plugin | It uses the Webhooks add-on of Gravity Forms. See [database-and-content.md](database-and-content.md), "Broker Toolkit" |
 
 ## How an entry travels
@@ -68,6 +68,21 @@ This does not protect against someone who can already run code on the server, be
 
 The API answers 200 to a good entry and 400, with a short reason, to one it rejects. Velocity's API does not check reCAPTCHA: the site's own spam filter is the gate.
 
+## What is sent for Contact
+
+| Name in the API | From | Notes |
+|---|---|---|
+| `first_name`, `last_name`, `email` | The fields of the form | Required |
+| `phone` | Phone | Required. Sent as `555-555-5555` |
+| `company`, `inquiry_type`, `message` | Company, Inquiry Type, Message | Each one is left out when empty. `inquiry_type` is Broker, Borrower, General, Support or Other |
+| `consent` | The consent checkbox | `true` or `false`. The checkbox is required, so it is `true` |
+| `utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term` | The visit | Each one is left out when empty |
+| `source_url` | The page the form was sent from | |
+
+The form is the one titled "Contact Us Page". Velocity's API sends the email to Velocity. The form's own notification has no recipients, so the site sends no email for this form.
+
+The API rejects a message longer than 5,000 characters, so the Message field of the form has that as its maximum. Keep the two the same.
+
 ## Attribution
 
 The UTM values usually arrive on the first page of a visit, not on the page of the form. A small script on every page keeps them for the browser session, and writes them in hidden inputs that the plugin adds to each connected form. On submission they are saved with the entry, and they can be added as columns in the list of entries.
@@ -109,4 +124,4 @@ The field numbers of Become a Partner are the ones `wp velocity seed-partner` cr
 - **Production.** Velocity sends the production endpoint through a secure channel before the launch.
 - **reCAPTCHA.** The site verifies it before an entry is saved. The keys are created for the staging and production domains, with Velocity as an owner.
 - **The states.** Velocity wants the same list as its current registration form. Until it is confirmed the form has the fifty states and the District of Columbia.
-- **Newsletter and Contact.** See the table at the top.
+- **Newsletter.** See the table at the top.

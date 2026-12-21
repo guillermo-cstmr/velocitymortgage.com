@@ -88,7 +88,8 @@ function vfa_payload( $entry, $key ) {
 	foreach ( $connection['fields'] as $name => $source ) {
 		$field = is_array( $source ) ? $source['field'] : $source;
 		$as    = is_array( $source ) && isset( $source['as'] ) ? $source['as'] : '';
-		$value = trim( (string) rgar( $entry, (string) $field ) );
+		// Line breaks as one character, so a length counts the same as in the form.
+		$value = trim( str_replace( array( "\r\n", "\r" ), "\n", (string) rgar( $entry, (string) $field ) ) );
 
 		if ( 'phone' === $as ) {
 			$value = vfa_phone( $value );
