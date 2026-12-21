@@ -6,8 +6,13 @@
  * the endpoint and its key never reach the browser. The result is kept
  * with the entry:
  *
- * - "Velocity API" (entry meta vfa_status): sent, failed or not set.
+ * - "Velocity API" (entry meta vfa_status): sent, failed, retrying or
+ *   not set.
  * - a note on the entry with the answer of the API when it fails.
+ *
+ * A connection marked "retry" is tried again by itself, later, when the
+ * API was busy or out of reach. The alert goes out only when the tries
+ * run out.
  *
  * When an entry cannot be sent, an email goes to the addresses set in
  * Settings > Velocity Forms API, "Alert email", with the reason and a link
@@ -109,8 +114,13 @@ function vfa_payload( $entry, $key ) {
 	}
 
 	if ( ! empty( $connection['attribution'] ) ) {
-		$payload               = array_merge( $payload, vfa_attribution_of_entry( $entry ) );
-		$payload['source_url'] = (string) rgar( $entry, 'source_url' );
+		$payload = array_merge( $payload, vfa_attribution_of_entry( $entry ) );
+		$source  = (string) rgar( $entry, 'source_url' );
+
+		// Only a full address: anything else is left out, not sent broken.
+		if ( preg_match( '#^https?://[^/\s]+#i', $source ) && strlen( $source ) <= 2048 ) {
+			$payload['source_url'] = $source;
+		}
 	}
 
 	return apply_filters( 'vfa_payload', $payload, $entry, $key );
@@ -119,16 +129,48 @@ function vfa_payload( $entry, $key ) {
 /**
  * Text that is safe to keep: without the endpoint or its key.
  *
- * @param string $text Text from the API or from WordPress.
- * @param string $url  The endpoint.
+ * @param string $text   Text from the API or from WordPress.
+ * @param string $url    The endpoint.
+ * @param string $secret The API key, when it is not part of the endpoint.
  * @return string
  */
-function vfa_safe_text( $text, $url ) {
+function vfa_safe_text( $text, $url, $secret = '' ) {
 	$text = str_replace( $url, '[endpoint]', (string) $text );
+
+	if ( '' !== $secret ) {
+		$text = str_replace( $secret, '[key]', $text );
+	}
+
 	$text = preg_replace( '/([?&](code|key|token|sig)=)[^&\s"\']+/i', '$1***', $text );
 	$text = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( $text ) ) );
 
 	return function_exists( 'mb_substr' ) ? mb_substr( $text, 0, 300 ) : substr( $text, 0, 300 );
+}
+
+/**
+ * How long to wait before each new try, in seconds.
+ *
+ * @return int[] One wait per try: a minute, 5 minutes, 30 minutes, 2 hours
+ *               and 12 hours.
+ */
+function vfa_retry_delays() {
+	return array_map( 'absint', (array) apply_filters( 'vfa_retry_delays', array( 60, 300, 1800, 7200, 43200 ) ) );
+}
+
+/**
+ * Whether an answer means "try again later".
+ *
+ * Only for a connection marked "retry", and only when the API was busy
+ * (429), down (502, 503, 504) or out of reach (no answer).
+ *
+ * @param string $key  Connection key.
+ * @param int    $code Answer of the API, 0 when there was none.
+ * @return bool
+ */
+function vfa_should_retry( $key, $code ) {
+	$connections = vfa_connections();
+
+	return ! empty( $connections[ $key ]['retry'] ) && in_array( $code, array( 0, 429, 502, 503, 504 ), true );
 }
 
 /**
@@ -137,10 +179,22 @@ function vfa_safe_text( $text, $url ) {
  * @param array  $entry Entry.
  * @param array  $form  Gravity Form.
  * @param string $key   Connection key.
- * @return string sent, failed or not_set.
+ * @return string sent, failed, retrying or not_set.
  */
 function vfa_send( $entry, $form, $key ) {
-	$url = vfa_vault_get( $key );
+	$url    = vfa_vault_get( $key );
+	$header = vfa_connection_header( $key );
+	$secret = '';
+
+	if ( $header && ! is_wp_error( $url ) ) {
+		$secret = vfa_vault_get_key( $key );
+
+		if ( is_wp_error( $secret ) ) {
+			$url = 'vfa_not_set' === $secret->get_error_code()
+				? new WP_Error( 'vfa_no_key', 'The endpoint is set, but its API key is not. Paste the key in Settings > Velocity Forms API.' )
+				: $secret;
+		}
+	}
 
 	if ( is_wp_error( $url ) ) {
 		$not_set = 'vfa_not_set' === $url->get_error_code();
@@ -155,31 +209,43 @@ function vfa_send( $entry, $form, $key ) {
 		return $not_set ? 'not_set' : 'failed';
 	}
 
+	$headers = array(
+		'Content-Type' => 'application/json; charset=utf-8',
+		'Accept'       => 'application/json',
+	);
+
+	if ( $header ) {
+		$headers[ $header ] = $secret;
+	}
+
 	$response = wp_remote_post(
 		$url,
 		array(
 			'timeout'     => 10,
 			'redirection' => 0,
-			'headers'     => array(
-				'Content-Type' => 'application/json; charset=utf-8',
-				'Accept'       => 'application/json',
-			),
+			'headers'     => $headers,
 			'body'        => wp_json_encode( vfa_payload( $entry, $key ) ),
 		)
 	);
 
+	$wait = 0;
+
 	if ( is_wp_error( $response ) ) {
 		$code   = 0;
-		$reason = vfa_safe_text( $response->get_error_message(), $url );
+		$reason = vfa_safe_text( $response->get_error_message(), $url, $secret );
 	} else {
 		$code   = (int) wp_remote_retrieve_response_code( $response );
-		$reason = vfa_safe_text( wp_remote_retrieve_body( $response ), $url );
+		$reason = vfa_safe_text( wp_remote_retrieve_body( $response ), $url, $secret );
+		// The API may say how long to wait. It is followed up to an hour.
+		$wait = min( 3600, absint( wp_remote_retrieve_header( $response, 'retry-after' ) ) );
 	}
 
-	unset( $url );
+	unset( $url, $secret, $headers );
 
 	if ( $code >= 200 && $code < 300 ) {
 		gform_update_meta( $entry['id'], 'vfa_status', 'sent', $form['id'] );
+		gform_delete_meta( $entry['id'], 'vfa_tries' );
+		wp_clear_scheduled_hook( 'vfa_retry', array( (int) $entry['id'] ) );
 		GFAPI::add_note( $entry['id'], 0, 'Velocity Forms API', sprintf( 'Sent to Velocity’s API (answer %d).', $code ), 'vfa', 'success' );
 
 		return 'sent';
@@ -189,12 +255,59 @@ function vfa_send( $entry, $form, $key ) {
 		? sprintf( 'Velocity’s API rejected this entry (answer %1$d)%2$s', $code, '' !== $reason ? ': ' . $reason : '.' )
 		: 'Velocity’s API could not be reached' . ( '' !== $reason ? ': ' . $reason : '.' );
 
+	if ( vfa_should_retry( $key, $code ) ) {
+		$delays = vfa_retry_delays();
+		$tries  = (int) gform_get_meta( $entry['id'], 'vfa_tries' );
+
+		if ( $tries < count( $delays ) ) {
+			$wait = max( $delays[ $tries ], $wait );
+
+			gform_update_meta( $entry['id'], 'vfa_tries', $tries + 1, $form['id'] );
+			gform_update_meta( $entry['id'], 'vfa_status', 'retrying', $form['id'] );
+			wp_clear_scheduled_hook( 'vfa_retry', array( (int) $entry['id'] ) );
+			wp_schedule_single_event( time() + $wait, 'vfa_retry', array( (int) $entry['id'] ) );
+			GFAPI::add_note( $entry['id'], 0, 'Velocity Forms API', sprintf( '%1$s It is tried again in %2$s (new try %3$d of %4$d).', $problem, human_time_diff( 0, $wait ), $tries + 1, count( $delays ) ), 'vfa', 'error' );
+
+			return 'retrying';
+		}
+
+		$problem .= sprintf( ' It was tried %d more times and they all failed.', count( $delays ) );
+	}
+
 	gform_update_meta( $entry['id'], 'vfa_status', 'failed', $form['id'] );
+	gform_delete_meta( $entry['id'], 'vfa_tries' );
 	GFAPI::add_note( $entry['id'], 0, 'Velocity Forms API', $problem, 'vfa', 'error' );
 	vfa_alert( $entry, $form, $key, $problem );
 
 	return 'failed';
 }
+
+/**
+ * A new try for an entry that is waiting for one. Run by WordPress's
+ * scheduler.
+ *
+ * @param int $entry_id Entry number.
+ */
+function vfa_retry( $entry_id ) {
+	if ( ! class_exists( 'GFAPI' ) ) {
+		return;
+	}
+
+	$entry = GFAPI::get_entry( $entry_id );
+
+	// Not one that was deleted, marked as spam or sent by hand meanwhile.
+	if ( is_wp_error( $entry ) || 'active' !== rgar( $entry, 'status' ) || 'retrying' !== gform_get_meta( $entry_id, 'vfa_status' ) ) {
+		return;
+	}
+
+	$form = GFAPI::get_form( $entry['form_id'] );
+	$key  = $form ? vfa_connection_for_form( $form ) : '';
+
+	if ( $key ) {
+		vfa_send( $entry, $form, $key );
+	}
+}
+add_action( 'vfa_retry', 'vfa_retry' );
 
 /**
  * The addresses that get the alert email.
@@ -310,10 +423,11 @@ function vfa_entry_box_content( $args ) {
 	$entry  = $args['entry'];
 	$status = (string) gform_get_meta( $entry['id'], 'vfa_status' );
 	$labels = array(
-		'sent'    => 'Sent to Velocity’s API.',
-		'failed'  => 'Not sent: the API rejected it or could not be reached. The reason is in the notes of this entry.',
-		'not set' => 'Not sent: there was no endpoint when this entry came in.',
-		''        => 'Not sent.',
+		'sent'     => 'Sent to Velocity’s API.',
+		'failed'   => 'Not sent: the API rejected it or could not be reached. The reason is in the notes of this entry.',
+		'retrying' => 'Not sent yet: the API was busy or could not be reached. It is tried again by itself. The notes of this entry say when.',
+		'not set'  => 'Not sent: there was no endpoint when this entry came in.',
+		''         => 'Not sent.',
 	);
 
 	echo '<p>' . esc_html( isset( $labels[ $status ] ) ? $labels[ $status ] : $status ) . '</p>';
@@ -352,6 +466,9 @@ function vfa_resend() {
 	$key  = $form ? vfa_connection_for_form( $form ) : '';
 
 	if ( $key && 'sent' !== gform_get_meta( $entry_id, 'vfa_status' ) ) {
+		// Sent by hand: the tries start over, and the one that was waiting is dropped.
+		wp_clear_scheduled_hook( 'vfa_retry', array( $entry_id ) );
+		gform_delete_meta( $entry_id, 'vfa_tries' );
 		vfa_send( $entry, $form, $key );
 	}
 
