@@ -46,18 +46,49 @@ Any other answer (400, 401, 403 and the like) is not tried again: the same reque
 
 The tries are run by WordPress's scheduler, so they need the site to have visits or a real cron. Become a Partner and Contact are not tried again by themselves, because a second request could create a second lead or a second email.
 
-## Setting an endpoint
+## Setting the endpoints and keys
 
-Settings > Velocity Forms API, for administrators only. Each connected form has a box. Paste the full URL that Velocity gives, with its key, and save.
+Settings > Velocity Forms API, for administrators only. Each connected form has a row. Velocity gives what goes in it, through a secure channel.
 
-Newsletter has two boxes, because its key is not part of the URL: the endpoint, and "API key". Both are needed. With only one of them the screen says "Needs attention" and nothing is sent.
+| Form | What to paste | Who gives it |
+|---|---|---|
+| Become a Partner | One thing: the full URL. Its key is inside the URL, after `?code=` | Velocity's developer of that API |
+| Contact | One thing: the full URL. It has its own key inside, different from the one above | The same developer |
+| Newsletter | Two things: the URL in the first box, and the key in the box "API key" | Velocity's team for the newsletter API |
 
-- The endpoint is a secret, because the key is part of the URL. So is an API key. Do not put them in the code, in a page, in a ticket or in an email.
-- After saving, the screen never shows it again. It says where it points and its last four characters, so one endpoint can be told from another.
-- To change it, paste the new one. To stop sending, tick "Remove the saved endpoint".
-- A form with no endpoint keeps working: its entries stay in WordPress and are marked `not set`.
+The three keys are different, and each environment has its own. A key of the test environment does not work in production.
+
+Steps:
+
+1. Open Settings > Velocity Forms API.
+2. In the row of the form, paste the URL exactly as Velocity sent it, to the last character. A key often ends in `==`, and those signs are part of it.
+3. For Newsletter, also paste the key in "API key". Paste both before saving: with only one of them nothing is sent.
+4. Press Save. The row now says "Connected", where the endpoint points and how it ends.
+5. Send a test entry from the form's page and open it in Forms > Entries. Its box "Velocity API" must say it was sent.
+
+To change one, paste the new one over it and save. To stop sending, tick "Remove the saved endpoint" and save. A form with nothing set keeps working: its entries stay in WordPress and are marked `not set`.
+
+What the row says:
+
+| The row says | What it means |
+|---|---|
+| Connected | Entries are sent. It shows the host, the path and the last four characters of what is saved |
+| Not connected | Nothing is set. Entries stay in WordPress only |
+| Needs attention | Something is saved but cannot be used: the endpoint without its key, a database that came from another site, or security keys that changed. The row says which. Paste it again |
 
 Each environment has its own endpoints and keys. Staging uses Velocity's test ones (UAT, and for Newsletter the dev one until its UAT exists) and production uses the production ones. Local has none, so it sends nothing.
+
+### Why a saved endpoint or key is not shown again
+
+They are secrets: whoever has one can send entries to Velocity's API as if they were the website. The box is empty after saving, and that is on purpose.
+
+- Nobody needs to read it back. Velocity keeps the original, and the site only has to use it.
+- What a screen shows can leave it: in a screenshot, in a screen share, in the browser's saved form values, or in the hands of anyone who gets into an administrator's account. What is never sent to the browser cannot leak that way.
+- The row shows enough to check the work: where the endpoint points and its last four characters. That tells a test endpoint from the production one, and an old key from a new one.
+
+So the plugin has no way to show or export what is saved. If there is a doubt about what is in a row, paste it again. If the original is lost, ask Velocity for it: it cannot be recovered from WordPress.
+
+Because they are secrets, do not put them in the code, in a page, in a ticket, in a chat or in an email. Velocity sends them through a secure channel, and they go from there straight into this screen.
 
 ### How the endpoint is stored
 
