@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Velocity Forms API
  * Description: Sends the entries of the site's Gravity Forms to Velocity's API from the server. The endpoints are set in Settings → Velocity Forms API and are stored encrypted.
- * Version:     1.1.0
+ * Version:     1.2.0
  * Author:      Velocity Mortgage
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -29,7 +29,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'VFA_VERSION', '1.1.0' );
+define( 'VFA_VERSION', '1.2.0' );
 define( 'VFA_PATH', plugin_dir_path( __FILE__ ) );
 
 /**
@@ -79,6 +79,31 @@ function vfa_connections() {
 				),
 			),
 			'optional'    => array( 'ae_name' ),
+			'attribution' => true,
+		),
+		// Velocity's API only emails this one to Velocity: it creates no lead.
+		// A message longer than 5,000 characters is rejected, so the form
+		// field has that limit.
+		'contact' => array(
+			'label'       => 'Contact',
+			'form_title'  => 'Contact Us Page',
+			'fields'      => array(
+				'first_name'   => 1,
+				'last_name'    => 7,
+				'email'        => 3,
+				'phone'        => array(
+					'field' => 4,
+					'as'    => 'phone',
+				),
+				'company'      => 2,
+				'inquiry_type' => 8,
+				'message'      => 9,
+				'consent'      => array(
+					'field' => '10.1',
+					'as'    => 'bool',
+				),
+			),
+			'optional'    => array( 'company', 'inquiry_type', 'message' ),
 			'attribution' => true,
 		),
 	);
