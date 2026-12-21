@@ -2,8 +2,9 @@
 /**
  * The screen Settings → Velocity Forms API.
  *
- * One box per connection, to paste the endpoint that Velocity gives. A
- * saved endpoint is never shown again: the screen says where it points and
+ * One box per connection, to paste the endpoint that Velocity gives, and a
+ * second box for the API key when the key is not part of the URL. What is
+ * saved is never shown again: the screen says where the endpoint points and
  * how it ends, so it can be told apart, and a new one can be pasted over it.
  *
  * It also has the addresses that get an email when an entry cannot be sent.
@@ -36,8 +37,8 @@ function vfa_settings_page() {
 	?>
 	<div class="wrap">
 		<h1>Velocity Forms API</h1>
-		<p>These forms send their entries to Velocity’s API from the server. Paste here the endpoint that Velocity gives for each form: the full URL, with its key.</p>
-		<p>An endpoint is stored encrypted and is never shown again. To change it, paste the new one. Every entry is saved in WordPress first, whether the API accepts it or not.</p>
+		<p>These forms send their entries to Velocity’s API from the server. Paste here the endpoint that Velocity gives for each form: the full URL, with its key. A form with an “API key” box gets its key there, not in the URL.</p>
+		<p>Endpoints and keys are stored encrypted and are never shown again. To change one, paste the new one. Every entry is saved in WordPress first, whether the API accepts it or not.</p>
 
 		<?php if ( is_array( $notice ) ) : ?>
 			<?php foreach ( $notice as $line ) : ?>
@@ -75,8 +76,14 @@ function vfa_settings_page() {
 							<p>
 								<input type="password" class="large-text code" id="vfa-<?php echo esc_attr( $key ); ?>" name="vfa_url[<?php echo esc_attr( $key ); ?>]" value="" autocomplete="new-password" spellcheck="false" placeholder="<?php echo esc_attr( 'ready' === $status['state'] ? 'Paste a new endpoint to replace the saved one' : 'https://…' ); ?>">
 							</p>
+							<?php if ( ! empty( $connection['api_key'] ) ) : ?>
+								<p>
+									<label for="vfa-key-<?php echo esc_attr( $key ); ?>">API key</label><br>
+									<input type="password" class="large-text code" id="vfa-key-<?php echo esc_attr( $key ); ?>" name="vfa_key[<?php echo esc_attr( $key ); ?>]" value="" autocomplete="new-password" spellcheck="false" placeholder="Paste the API key">
+								</p>
+							<?php endif; ?>
 							<?php if ( 'empty' !== $status['state'] ) : ?>
-								<p><label><input type="checkbox" name="vfa_remove[<?php echo esc_attr( $key ); ?>]" value="1"> Remove the saved endpoint (the form stops sending to the API)</label></p>
+								<p><label><input type="checkbox" name="vfa_remove[<?php echo esc_attr( $key ); ?>]" value="1"> <?php echo esc_html( empty( $connection['api_key'] ) ? 'Remove the saved endpoint (the form stops sending to the API)' : 'Remove the saved endpoint and its API key (the form stops sending to the API)' ); ?></label></p>
 							<?php endif; ?>
 						</td>
 					</tr>
@@ -107,13 +114,28 @@ function vfa_settings_save() {
 
 	$notice      = array();
 	$connections = vfa_connections();
-	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The URL is checked in vfa_vault_set(); it must not be altered.
+	// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The URL and the key are checked in vfa_vault_set() and vfa_vault_set_key(); they must not be altered.
 	$urls   = isset( $_POST['vfa_url'] ) && is_array( $_POST['vfa_url'] ) ? wp_unslash( $_POST['vfa_url'] ) : array();
+	$keys   = isset( $_POST['vfa_key'] ) && is_array( $_POST['vfa_key'] ) ? wp_unslash( $_POST['vfa_key'] ) : array();
 	$remove = isset( $_POST['vfa_remove'] ) && is_array( $_POST['vfa_remove'] ) ? wp_unslash( $_POST['vfa_remove'] ) : array();
 	// phpcs:enable
 
 	foreach ( $connections as $key => $connection ) {
-		$url = isset( $urls[ $key ] ) && is_string( $urls[ $key ] ) ? trim( $urls[ $key ] ) : '';
+		$url    = isset( $urls[ $key ] ) && is_string( $urls[ $key ] ) ? trim( $urls[ $key ] ) : '';
+		$secret = ! empty( $connection['api_key'] ) && isset( $keys[ $key ] ) && is_string( $keys[ $key ] ) ? trim( $keys[ $key ] ) : '';
+
+		if ( '' !== $secret ) {
+			$result   = vfa_vault_set_key( $key, $secret );
+			$notice[] = is_wp_error( $result )
+				? array(
+					'type' => 'error',
+					'text' => $connection['label'] . ': ' . $result->get_error_message(),
+				)
+				: array(
+					'type' => 'success',
+					'text' => $connection['label'] . ': API key saved.',
+				);
+		}
 
 		if ( '' !== $url ) {
 			$result   = vfa_vault_set( $key, $url );
@@ -126,7 +148,7 @@ function vfa_settings_save() {
 					'type' => 'success',
 					'text' => $connection['label'] . ': endpoint saved.',
 				);
-		} elseif ( ! empty( $remove[ $key ] ) ) {
+		} elseif ( '' === $secret && ! empty( $remove[ $key ] ) ) {
 			vfa_vault_delete( $key );
 			$notice[] = array(
 				'type' => 'success',
@@ -135,7 +157,7 @@ function vfa_settings_save() {
 		}
 	}
 
-	unset( $urls, $url );
+	unset( $urls, $url, $keys, $secret );
 
 	if ( isset( $_POST['vfa_alert_email'] ) ) {
 		$typed = array_filter( array_map( 'trim', explode( ',', sanitize_text_field( wp_unslash( $_POST['vfa_alert_email'] ) ) ) ) );
